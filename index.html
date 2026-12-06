@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VOID - One galaxy for all your apps</title>
+<meta name="description" content="VOID is a connected ecosystem of 12 Android apps with one look, one theme and live cards on your home screen.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Inter:wght@400;500;600&family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+
+<style>
+
+  :root {
+    --gold: #ffd60a; --gold-soft: #fff1a1; --bg: #05060a; --panel: #0b0c12;
+    --text: #f2f2f2; --muted: #9a9a9a; --line: rgba(255,255,255,.1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--text); font-family: "Inter", system-ui, sans-serif; line-height: 1.6; overflow-x: hidden; }
+  html[lang="ar"] body, html[lang="ar"] button, html[lang="ar"] .faq summary { font-family: "Cairo", system-ui, sans-serif; }
+  a { color: inherit; text-decoration: none; }
+  img, svg { display: block; max-width: 100%; }
+  .wrap { max-width: 1140px; margin: 0 auto; padding: 0 24px; }
+
+  /* ---------- Nav ---------- */
+  nav {
+    position: fixed; top: 0; inset-inline: 0; z-index: 20; height: 66px;
+    display: flex; align-items: center; justify-content: space-between;
+    background: rgba(5,6,10,.7); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line);
+  }
+  .logo { font-family: "Orbitron", sans-serif; font-weight: 900; letter-spacing: 5px; color: var(--gold); font-size: 17px; }
+  .nav-links { display: flex; gap: 26px; font-size: 14px; color: var(--muted); }
+  .nav-links a:hover { color: var(--text); }
+  .nav-right { display: flex; gap: 10px; align-items: center; }
+  .lang-btn, .ghost {
+    background: transparent; border: 1px solid rgba(255,255,255,.22); color: var(--text);
+    padding: 8px 16px; border-radius: 999px; font: inherit; font-size: 13px; cursor: pointer; transition: border-color .2s, color .2s;
+  }
+  .lang-btn:hover, .ghost:hover { border-color: var(--gold); color: var(--gold); }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 10px; padding: 14px 26px; border-radius: 999px;
+    font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; border: 1px solid transparent; transition: transform .2s, box-shadow .2s;
+  }
+  .btn.primary { background: var(--gold); color: #000; }
+  .btn.primary:hover { transform: translateY(-2px); box-shadow: 0 10px 30px -8px rgba(255,214,10,.6); }
+  .btn.outline { border-color: rgba(255,255,255,.25); color: var(--text); background: rgba(255,255,255,.03); }
+  .btn.outline:hover { border-color: var(--gold); color: var(--gold); }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    position: relative; min-height: 100vh; display: flex; align-items: center; padding: 120px 0 80px; overflow: hidden;
+    background:
+      radial-gradient(ellipse 70% 60% at 75% 40%, rgba(255,190,40,.16), transparent 70%),
+      radial-gradient(ellipse 60% 50% at 15% 80%, rgba(110,60,200,.18), transparent 70%),
+      var(--bg);
+  }
+  .hero-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 50px; align-items: center; }
+  .eyebrow { font-size: 12px; letter-spacing: 4px; color: var(--gold); text-transform: uppercase; margin-bottom: 18px; }
+  .hero h1 { font-family: "Orbitron", sans-serif; font-weight: 900; font-size: clamp(38px, 6vw, 72px); line-height: 1.05; letter-spacing: 2px; }
+  .hero h1 span { background: linear-gradient(180deg, #fff, var(--gold-soft) 50%, #b08a00); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hero p.lead { color: #c4c4c4; font-size: 18px; margin: 22px 0 34px; max-width: 520px; }
+  .cta-row { display: flex; gap: 14px; flex-wrap: wrap; }
+  .hero-note { margin-top: 18px; font-size: 13px; color: var(--muted); }
+
+  .orbit-art { position: relative; width: 100%; aspect-ratio: 1; max-width: 500px; justify-self: center; }
+  .orbit-art .ring { position: absolute; inset: 0; border-radius: 50%; border: 1px dashed rgba(255,214,10,.2); animation: spin 60s linear infinite; }
+  .orbit-art .ring.r2 { inset: 14%; border-style: solid; border-color: rgba(255,214,10,.1); animation-duration: 40s; animation-direction: reverse; }
+  .orbit-art .sun {
+    position: absolute; left: 50%; top: 50%; width: 36%; aspect-ratio: 1; transform: translate(-50%,-50%); border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #fff8d0, #ffd60a 45%, #a67c00 85%);
+    box-shadow: 0 0 80px 20px rgba(255,214,10,.3); animation: pulse 5s ease-in-out infinite;
+  }
+  .orbit-art .p { position: absolute; border-radius: 50%; width: var(--s); aspect-ratio: 1; left: var(--x); top: var(--y); transform: translate(-50%,-50%);
+    background: radial-gradient(circle at 32% 30%, #fff6c2, var(--c) 55%, #000 100%); box-shadow: 0 0 30px -4px var(--c); animation: bob 6s ease-in-out infinite; animation-delay: var(--d); }
+
+  /* ---------- Sections ---------- */
+  section { padding: 110px 0; position: relative; }
+  .sec-head { text-align: center; max-width: 640px; margin: 0 auto 60px; }
+  .sec-head .eyebrow { margin-bottom: 12px; }
+  .sec-head h2 { font-family: "Orbitron", sans-serif; font-size: clamp(26px, 4vw, 40px); letter-spacing: 2px; margin-bottom: 14px; }
+  .sec-head p { color: var(--muted); font-size: 16px; }
+  html[lang="ar"] .sec-head h2, html[lang="ar"] .hero h1, html[lang="ar"] .logo, html[lang="ar"] .eyebrow, html[lang="ar"] .stat .n { font-family: "Cairo", sans-serif; letter-spacing: 0; }
+
+  .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .card {
+    border: 1px solid var(--line); border-radius: 20px; padding: 28px; background: var(--panel);
+    transition: border-color .3s, transform .3s;
+  }
+  .card:hover { border-color: rgba(255,214,10,.4); transform: translateY(-4px); }
+  .card .ico { width: 46px; height: 46px; border-radius: 14px; background: rgba(255,214,10,.1); display: grid; place-items: center; font-size: 22px; margin-bottom: 18px; }
+  .card h3 { font-size: 18px; margin-bottom: 8px; }
+  .card p { color: var(--muted); font-size: 14px; }
+
+  .apps { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
+  .app {
+    position: relative; display: flex; gap: 16px; align-items: center; padding: 18px; border-radius: 18px;
+    border: 1px solid var(--line); background: var(--panel); transition: border-color .25s, transform .25s;
+  }
+  .app:hover { border-color: rgba(255,214,10,.45); transform: translateY(-3px); }
+  .app .orb { flex: 0 0 52px; width: 52px; height: 52px; border-radius: 50%; background: radial-gradient(circle at 32% 30%, #fff6c2, var(--c) 55%, #000 100%); box-shadow: 0 0 22px -4px var(--c); }
+  .app h4 { font-size: 15px; margin-bottom: 2px; }
+  .app p { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+  .soon-tag { position: absolute; top: 12px; inset-inline-end: 12px; font-size: 10px; letter-spacing: 1px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--gold); color: var(--gold); }
+
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 70px; text-align: center; }
+  .stat { padding: 28px; border-top: 1px solid var(--line); }
+  .stat .n { font-family: "Orbitron", sans-serif; font-size: 40px; color: var(--gold); font-weight: 900; }
+  .stat .l { color: var(--muted); font-size: 14px; margin-top: 4px; }
+
+  .faq { max-width: 760px; margin: 0 auto; display: grid; gap: 12px; }
+  .faq details { border: 1px solid var(--line); border-radius: 14px; padding: 18px 22px; background: var(--panel); }
+  .faq summary { cursor: pointer; font-weight: 600; font-size: 15px; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .faq summary::after { content: "+"; color: var(--gold); font-size: 20px; }
+  .faq details[open] summary::after { content: "–"; }
+  .faq details p { margin-top: 12px; color: var(--muted); font-size: 14px; }
+
+  .cta {
+    text-align: center; padding: 120px 0;
+    background: radial-gradient(ellipse 60% 70% at 50% 100%, rgba(255,190,40,.18), transparent 70%);
+  }
+  .cta h2 { font-family: "Orbitron", sans-serif; font-size: clamp(28px, 5vw, 52px); letter-spacing: 2px; margin-bottom: 16px; }
+  .cta p { color: var(--muted); margin-bottom: 34px; }
+  .cta .cta-row { justify-content: center; }
+
+  footer { border-top: 1px solid var(--line); padding: 34px 0; color: var(--muted); font-size: 13px; }
+  footer .wrap { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  footer a:hover { color: var(--gold); }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes pulse { 0%,100% { transform: translate(-50%,-50%) scale(1); } 50% { transform: translate(-50%,-50%) scale(1.05); } }
+  @keyframes bob { 0%,100% { translate: 0 0; } 50% { translate: 0 -10px; } }
+
+  .reveal { opacity: 0; transform: translateY(18px); transition: opacity .8s ease, transform .8s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+
+  @media (max-width: 900px) {
+    .hero-grid { grid-template-columns: 1fr; text-align: center; }
+    .hero p.lead { margin-inline: auto; }
+    .cta-row { justify-content: center; }
+    .orbit-art { max-width: 340px; order: -1; }
+    .features { grid-template-columns: 1fr; }
+    .stats { grid-template-columns: 1fr; }
+    .nav-links { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .reveal { opacity: 1; transform: none; } }
+
+/* ---- per-app download control (added on the owner's request) ---- */
+.app-dl {
+  display: inline-flex; align-items: center; margin-top: 10px; padding: 5px 13px; border-radius: 999px;
+  background: var(--gold); color: #000; font-size: 11.5px; font-weight: 600; letter-spacing: .2px;
+  border: 1px solid var(--gold); transition: box-shadow .2s, transform .2s;}
+.app-dl:hover { transform: translateY(-1px); box-shadow: 0 6px 18px -6px rgba(255,214,10,.6);}
+.app-dl.is-soon { background: transparent; border-color: rgba(255,255,255,.16); color: var(--muted); font-weight: 500;}
+.app-dl.is-soon:hover { transform: none; box-shadow: none;}
+</style>
+</head>
+<body>
+
+
+<nav>
+  <div class="wrap" style="display:flex;justify-content:space-between;align-items:center;width:100%">
+    <a href="#" class="logo">VOID</a>
+    <div class="nav-links">
+      <a href="#why" data-i18n="navWhy"></a>
+      <a href="#apps" data-i18n="navApps"></a>
+      <a href="#faq" data-i18n="navFaq"></a>
+    </div>
+    <div class="nav-right">
+      <button class="lang-btn" id="lang">عربي</button>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow" data-i18n="eyebrow"></div>
+      <h1 data-i18n-html="heroTitle"></h1>
+      <p class="lead" data-i18n="heroLead"></p>
+      <div class="cta-row">
+        <a class="btn primary" href="#" data-store data-i18n="ctaGet"></a>
+        <a class="btn outline" href="./cosmos.html" target="_blank" rel="noopener" data-i18n="ctaExplore"></a>
+      </div>
+      <div class="hero-note" data-i18n="heroNote"></div>
+    </div>
+    <div class="orbit-art" aria-hidden="true">
+      <div class="ring"></div>
+      <div class="ring r2"></div>
+      <div class="sun"></div>
+      <div class="p" style="--x:50%;--y:6%;--s:16%;--c:#ffcc00;--d:0s"></div>
+      <div class="p" style="--x:92%;--y:44%;--s:12%;--c:#9fd8ff;--d:-2s"></div>
+      <div class="p" style="--x:20%;--y:72%;--s:18%;--c:#e3a6ff;--d:-4s"></div>
+      <div class="p" style="--x:78%;--y:88%;--s:10%;--c:#fff1a1;--d:-1s"></div>
+      <div class="p" style="--x:6%;--y:30%;--s:9%;--c:#ffe680;--d:-3s"></div>
+    </div>
+  </div>
+</header>
+
+<section id="why">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow" data-i18n="whyEyebrow"></div>
+      <h2 data-i18n="whyTitle"></h2>
+      <p data-i18n="whyLead"></p>
+    </div>
+    <div class="features">
+      <div class="card reveal"><div class="ico">🛰️</div><h3 data-i18n="f1t"></h3><p data-i18n="f1d"></p></div>
+      <div class="card reveal"><div class="ico">🎨</div><h3 data-i18n="f2t"></h3><p data-i18n="f2d"></p></div>
+      <div class="card reveal"><div class="ico">🕌</div><h3 data-i18n="f3t"></h3><p data-i18n="f3d"></p></div>
+      <div class="card reveal"><div class="ico">🔒</div><h3 data-i18n="f4t"></h3><p data-i18n="f4d"></p></div>
+      <div class="card reveal"><div class="ico">⚡</div><h3 data-i18n="f5t"></h3><p data-i18n="f5d"></p></div>
+      <div class="card reveal"><div class="ico">🧭</div><h3 data-i18n="f6t"></h3><p data-i18n="f6d"></p></div>
+    </div>
+    <div class="stats reveal">
+      <div class="stat"><div class="n">12</div><div class="l" data-i18n="s1"></div></div>
+      <div class="stat"><div class="n">78+</div><div class="l" data-i18n="s2"></div></div>
+      <div class="stat"><div class="n">1</div><div class="l" data-i18n="s3"></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="apps" style="padding-top:20px">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow" data-i18n="appsEyebrow"></div>
+      <h2 data-i18n="appsTitle"></h2>
+      <p data-i18n="appsLead"></p>
+    </div>
+    <div class="apps" id="apps-grid"></div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="eyebrow" data-i18n="faqEyebrow"></div>
+      <h2 data-i18n="faqTitle"></h2>
+    </div>
+    <div class="faq" id="faq-list"></div>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="wrap reveal">
+    <h2 data-i18n="ctaTitle"></h2>
+    <p data-i18n="ctaLead"></p>
+    <div class="cta-row">
+      <a class="btn primary" href="#" data-store data-i18n="ctaGet"></a>
+      <a class="btn outline" href="./cosmos.html" target="_blank" rel="noopener" data-i18n="ctaExplore"></a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span class="logo" style="font-size:14px">VOID</span>
+    <span data-i18n="footer"></span>
+    <span><a href="#why" data-i18n="navWhy"></a> · <a href="#apps" data-i18n="navApps"></a> · <a href="#faq" data-i18n="navFaq"></a></span>
+  </div>
+</footer>
+
+
+
+<script>
+// Verbatim page script of the user's VOID landing page, plus per-app download buttons.
+function initLanding() {
+    // Set your store link here (Google Play or APK). Every "Get" button uses it.
+    const STORE_URL = '#apps';
+    const T = {
+        en: {
+            navWhy: 'Why VOID', navApps: 'Apps', navFaq: 'FAQ',
+            eyebrow: 'Connected Android ecosystem',
+            heroTitle: 'Every app, <span>one galaxy</span>',
+            heroLead: 'Twelve apps that share one look, one theme and one bridge. Live cards on your home screen, themes that follow you everywhere, and tools built around how you actually live.',
+            ctaGet: 'Get VOID', ctaExplore: 'Explore the galaxy', download: 'Download APK',
+            heroNote: 'Android · Built with care, one app at a time',
+            whyEyebrow: 'Why VOID', whyTitle: 'Built to work as one',
+            whyLead: 'Most apps live on their own. VOID apps talk to each other, so your home screen feels like one thing.',
+            f1t: 'Void Bridge', f1d: 'Apps pair once and share the theme, colors and focus state. Live cards and widgets come back to the launcher.',
+            f2t: 'Themes everywhere', f2d: '78 ready themes, a theme editor, and themes made from your own photos. One change, the whole system follows.',
+            f3t: 'Aswan prayer times', f3d: 'Real adhan with seven voices, a 10-minute reminder, and a full-screen adhan that appears even when the phone is locked.',
+            f4t: 'Private by design', f4d: 'Your data stays on your device. Your own API key powers the assistant, and calls and messages stay yours.',
+            f5t: 'Light and fast', f5d: 'Gallery, messages and file manager were tuned to open quickly and stay responsive on everyday phones.',
+            f6t: 'Focus when you need it', f6d: 'Focus profiles for work, study and night, plus a focus session that plays calm music in AM Player.',
+            s1: 'Apps in the ecosystem', s2: 'Ready themes', s3: 'Launcher that connects them all',
+            appsEyebrow: 'The ecosystem', appsTitle: 'Twelve apps, one by one',
+            appsLead: 'Each app has its own job, and they all share the same look.',
+            comingSoon: 'Coming soon',
+            faqEyebrow: 'Questions', faqTitle: 'Frequently asked',
+            faq: [
+                ['Is VOID free?', 'The apps are free to use. Some extras may be offered later, and you will always be told before anything costs money.'],
+                ['Which phones does it work on?', 'VOID is built for Android. It was designed and tested on a Realme 11, and it should work on most modern Android phones.'],
+                ['Do the apps need one account?', 'No. Each app works on its own, and Void Bridge connects them on your device. You do not need to create a single VOID account.'],
+                ['Does it work with the oraimo Watch 5R?', 'Yes, Void Watch connects directly to the oraimo Watch 5R without the oraimo Health app. Pushing custom watch faces is still being finished, so Void Watch is marked as coming soon.'],
+                ['Is my data safe?', 'Most data stays on your device. The assistant uses your own API key, and private content is not shared with us.']
+            ],
+            ctaTitle: 'Your galaxy is ready', ctaLead: 'Start with the launcher and add the rest of the galaxy as you go.',
+            footer: '© VOID · Built for Android'
+        },
+        ar: {
+            navWhy: 'ليه VOID', navApps: 'التطبيقات', navFaq: 'أسئلة شائعة',
+            eyebrow: 'منظومة أندرويد مترابطة',
+            heroTitle: 'كل التطبيقات، <span>في مجرة واحدة</span>',
+            heroLead: 'اتنين عشر تطبيق بشكل واحد وثيم واحد وجسر واحد. كروت حية على الشاشة الرئيسية، وثيمات بتتبعك في كل مكان، وأدوات متصممة على طريقة عيشك الفعلية.',
+            ctaGet: 'حمّل VOID', ctaExplore: 'استكشف المجرة', download: 'نزّل الـAPK',
+            heroNote: 'أندرويد · متصمم بعناية، تطبيق ورا تطبيق',
+            whyEyebrow: 'ليه VOID', whyTitle: 'متصمم يشتغل كوحدة واحدة',
+            whyLead: 'أغلب التطبيقات بتشتغل لوحدها. تطبيقات VOID بتكلم بعض، فالشاشة الرئيسية بتحسها حاجة واحدة.',
+            f1t: 'Void Bridge', f1d: 'التطبيق يتقرن مرة واحدة ويشارك الثيم والألوان وحالة الفوكس. الكروت الحية والويدجت بترجع للانشر.',
+            f2t: 'ثيمات في كل مكان', f2d: '٧٨ ثيم جاهز، ومحرر ثيمات، وثيمات من صورك. غيّر حاجة واحدة والمنظومة كلها تتبعها.',
+            f3t: 'مواقيت الصلاة في أسوان', f3d: 'أذان حقيقي بـ٧ أصوات، وتنبيه قبل الصلاة بـ١٠ دقايق، وشاشة أذان كاملة بتظهر حتى لو الموبايل مقفول.',
+            f4t: 'خصوصية من الأساس', f4d: 'بياناتك على جهازك. المساعد بيشتغل بمفتاح API بتاعك، والمكالمات والرسايل بتفضل بتاعتك.',
+            f5t: 'خفيف وسريع', f5d: 'المعرض والرسايل ومدير الملفات اتظبطوا عشان يفتحوا بسرعة ويفضلوا سلسين على الموبايلات العادية.',
+            f6t: 'تركيز وقت ما تحتاجه', f6d: 'بروفايلات فوكس للشغل والمذاكرة والليل، وجلسة فوكس بتشغل موسيقى هادية في AM Player.',
+            s1: 'تطبيقات في المنظومة', s2: 'ثيم جاهز', s3: 'لانشر بيوصّلهم كلهم',
+            appsEyebrow: 'المنظومة', appsTitle: 'اتنين عشر تطبيق، واحد واحد',
+            appsLead: 'كل تطبيق ليه شغلانة، وكلهم بيشاركوا نفس الشكل.',
+            comingSoon: 'قريباً',
+            faqEyebrow: 'أسئلة', faqTitle: 'أسئلة شائعة',
+            faq: [
+                ['VOID مجاني؟', 'التطبيقات مجانية للاستخدام. ممكن تتضاف حاجات إضافية بعدين، وهيتقالك قبل أي حاجة تتدفع.'],
+                ['على أنهي موبايلات يشتغل؟', 'VOID متصمم لأندرويد. اتصمم واتجرب على Realme 11، وهيشتغل على معظم موبايلات أندرويد الحديثة.'],
+                ['التطبيقات محتاجة حساب واحد؟', 'لأ. كل تطبيق بيشتغل لوحده، وVoid Bridge بيوصلهم على جهازك. مش محتاج تعمل حساب VOID واحد.'],
+                ['بيشتغل مع ساعة oraimo Watch 5R؟', 'أيوه، Void Watch بيتوصل بالساعة مباشرة من غير تطبيق oraimo Health. رفع وجوه الساعة المخصصة لسه بيتخلص، فـVoid Watch متعلّم قريباً.'],
+                ['بياناتي آمنة؟', 'معظم البيانات بتفضل على جهازك. المساعد بيشتغل بمفتاح API بتاعك، والمحتوى الخاص مش بيتشارك معانا.']
+            ],
+            ctaTitle: 'مجرتك جاهزة', ctaLead: 'ابدأ باللانشر، وضيف باقي المجرة مع الوقت.',
+            footer: '© VOID · متصمم لأندرويد'
+        }
+    };
+    const APPS = [
+        { id: 'ahmed', c: '#ffd60a', en: ['Void Ahmed', 'The launcher and hub of everything'], ar: ['Void Ahmed', 'اللانشر ومركز المنظومة'] },
+        { id: 'am', c: '#ffcc00', en: ['AM Player', 'Music, playlists and a 5-band equalizer'], ar: ['AM Player', 'موسيقى وبلاي ليستس وإيكولايزر'] },
+        { id: 'notes', c: '#ffe680', en: ['Void Notes', 'Write something down in seconds'], ar: ['Void Notes', 'اكتب أي حاجة في ثواني'], apk: 'https://github.com/ahmedhat22/void-apps/releases/download/v1.0/Void-Notes-1.0.apk' },
+        { id: 'clip', c: '#ffd60a', en: ['Void Clip', 'Clipboard history you can always reach'], ar: ['Void Clip', 'سجل الحافظة اللي دايماً قدامك'] },
+        { id: 'sky', c: '#e8b500', en: ['Void Sky', 'Aswan weather, prayer times and adhan'], ar: ['Void Sky', 'الجو ومواقيت الصلاة والأذان'] },
+        { id: 'habits', c: '#ffd60a', en: ['Void Habits', 'Streaks and a focus session'], ar: ['Void Habits', 'عادات وسلاسل وجلسة فوكس'] },
+        { id: 'themes', c: '#ffd60a', en: ['Void Themes', 'Themes for the whole ecosystem'], ar: ['Void Themes', 'ثيمات لكل المنظومة'] },
+        { id: 'phone', c: '#e8b400', en: ['Void Phone', 'The default phone app'], ar: ['Void Phone', 'تطبيق المكالمات الافتراضي'] },
+        { id: 'messages', c: '#fff1a1', en: ['Void Messages', 'The default messaging app'], ar: ['Void Messages', 'تطبيق الرسائل الافتراضي'] },
+        { id: 'gallery', c: '#ffd60a', en: ['Void Gallery', 'Photos and videos, light and quick'], ar: ['Void Gallery', 'الصور والفيديو، خفيف وسريع'] },
+        { id: 'files', c: '#ffd60a', en: ['Void Files', 'Your file manager with a cleaner'], ar: ['Void Files', 'مدير الملفات مع Cleaner'] },
+        { id: 'watch', c: '#fff6c2', en: ['Void Watch', 'Companion for the oraimo Watch 5R'], ar: ['Void Watch', 'ساعة oraimo Watch 5R'], soon: true }
+    ];
+    const FAQ_IDS = 5;
+    let lang = 'en';
+    function render() {
+        const t = T[lang];
+        document.documentElement.lang = lang;
+        document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+        document.getElementById('lang').textContent = lang === 'ar' ? 'English' : 'عربي';
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+            const v = t[el.dataset.i18n];
+            if (typeof v === 'string')
+                el.textContent = v;
+        });
+        document.querySelectorAll('[data-i18n-html]').forEach(el => {
+            el.innerHTML = t[el.dataset.i18nHtml];
+        });
+        document.querySelectorAll('[data-store]').forEach(el => {
+            el.href = STORE_URL;
+            if (/^https?:/.test(STORE_URL)) {
+                el.target = '_blank';
+                el.rel = 'noopener';
+            }
+        });
+        document.getElementById('apps-grid').innerHTML = APPS.map(a => {
+            const [name, desc] = a[lang];
+            return `<div class="app reveal in" style="--c:${a.c}">
+        <div class="orb"></div>
+        <div><h4>${name}</h4><p>${desc}</p>${a.apk
+                ? `<a class="app-dl" href="${a.apk}" target="_blank" rel="noopener">${t.download}</a>`
+                : `<span class="app-dl is-soon">${t.comingSoon}</span>`}</div>
+      </div>`;
+        }).join('');
+        document.getElementById('faq-list').innerHTML = t.faq.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('');
+    }
+    document.getElementById('lang').addEventListener('click', () => {
+        lang = lang === 'en' ? 'ar' : 'en';
+        render();
+    });
+    // Reveal on scroll
+    const io = new IntersectionObserver(entries => {
+        entries.forEach(e => { if (e.isIntersecting) {
+            e.target.classList.add('in');
+            io.unobserve(e.target);
+        } });
+    }, { threshold: .15 });
+    function observeReveals() {
+        document.querySelectorAll('.reveal:not(.in)').forEach(el => io.observe(el));
+    }
+    render();
+    observeReveals();
+}
+
+initLanding();
+
+</script>
+</body>
+</html>
