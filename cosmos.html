@@ -979,14 +979,43 @@ function initCosmos() {
             hovered = null;
         }
         canvas.style.cursor = hovered ? 'pointer' : 'grab';
-        // Labels: visible in space, hidden when occluded
+        // Labels: visible in space, hidden when occluded.
+        // Narrow screens show a single label (docked planet, else nearest to the centre)
+        // so names never overlap or clip at the edges. Desktop is unchanged.
+        const narrow = innerWidth <= 640;
+        const projected = [];
         for (const b of bodies) {
             b.group.getWorldPosition(b.worldPos);
             tmp.copy(b.worldPos).project(camera);
             const onScreen = tmp.z < 1 && Math.abs(tmp.x) < 1.1 && Math.abs(tmp.y) < 1.1;
-            const showLabel = mode === 'space' && onScreen && !isOccluded(b);
-            const x = (tmp.x * .5 + .5) * innerWidth;
-            const y = (-tmp.y * .5 + .5) * innerHeight + b.cfg.r * 2.2 + 18;
+            projected.push({ b, onScreen, occ: isOccluded(b),
+                x: (tmp.x * .5 + .5) * innerWidth,
+                y: (-tmp.y * .5 + .5) * innerHeight });
+        }
+        let narrowFocus = null;
+        if (narrow) {
+            if (mode === 'docked' && activeBody)
+                narrowFocus = activeBody;
+            else {
+                let best = Infinity;
+                for (const p of projected) {
+                    if (!p.onScreen || p.occ)
+                        continue;
+                    const d = (p.x - innerWidth / 2) ** 2 + (p.y - innerHeight / 2) ** 2;
+                    if (d < best) {
+                        best = d;
+                        narrowFocus = p.b;
+                    }
+                }
+            }
+        }
+        for (const p of projected) {
+            const b = p.b;
+            const showLabel = narrow
+                ? (b === narrowFocus && (mode === 'space' || mode === 'docked'))
+                : (mode === 'space' && p.onScreen && !p.occ);
+            const x = p.x;
+            const y = p.y + b.cfg.r * 2.2 + 18;
             b.label.style.transform = `translate(${x}px, ${y}px) translate(-50%, 0)`;
             b.label.style.opacity = showLabel ? 1 : 0;
             b.label.classList.toggle('hover', b === hovered);
