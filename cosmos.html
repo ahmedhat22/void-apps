@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VOID Cosmos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+
+<style>
+
+  :root { --gold: #ffd60a; --gold-soft: #fff1a1; --text: #f2f2f2; --muted: #9a9a9a; --line: rgba(255,255,255,.1); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #000; color: var(--text); overflow: hidden; }
+  body { font-family: "Inter", system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+  html[lang="ar"] body, html[lang="ar"] .label, html[lang="ar"] #app-page, html[lang="ar"] .hud-btn { font-family: "Cairo", system-ui, sans-serif; }
+  html[lang="ar"] .label, html[lang="ar"] .tag, html[lang="ar"] .kicker, html[lang="ar"] .section h3,
+  html[lang="ar"] .facts div span, html[lang="ar"] .chip { letter-spacing: 0; text-transform: none; }
+  html[lang="ar"] #hud, html[lang="ar"] #brand { letter-spacing: 1px; }
+  canvas#scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; user-select: none; -webkit-user-select: none; }
+
+  /* ---------- Intro ---------- */
+  #intro {
+    position: fixed; inset: 0; z-index: 20; background: #000; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    transition: opacity 1.4s ease, visibility 1.4s;
+  }
+  #intro.gone { opacity: 0; visibility: hidden; }
+  #intro .big {
+    font-family: "Orbitron", sans-serif; font-weight: 900; letter-spacing: 16px;
+    font-size: clamp(40px, 9vw, 120px); color: var(--gold);
+    opacity: 0; animation: fadeIn 1.6s ease .3s forwards;
+    text-shadow: 0 0 40px rgba(255,214,10,.35);
+  }
+  #intro .sub {
+    margin-top: 18px; letter-spacing: 6px; font-size: 12px; color: var(--muted);
+    text-transform: uppercase; opacity: 0; animation: fadeIn 1.4s ease 1.2s forwards;
+  }
+  #intro .tap { margin-top: 42px; font-size: 11px; letter-spacing: 3px; color: #666; opacity: 0; animation: fadeIn 1.2s ease 2s forwards; }
+  html[lang="ar"] #intro .sub, html[lang="ar"] #intro .tap { letter-spacing: 1px; }
+  #intro.flying .big, #intro.flying .sub, #intro.flying .tap { animation: fadeOut 1s ease forwards; }
+  @keyframes fadeIn { to { opacity: 1; } }
+  @keyframes fadeOut { to { opacity: 0; } }
+
+  /* ---------- HUD ---------- */
+  .hud-btn {
+    position: fixed; z-index: 30; background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.22);
+    color: var(--muted); padding: 9px 16px; border-radius: 999px; font: inherit; font-size: 11px;
+    cursor: pointer; letter-spacing: 1px; opacity: 0; transition: opacity .6s, color .2s, border-color .2s;
+  }
+  .hud-btn:hover { color: var(--text); border-color: var(--gold); }
+  #skip { top: 18px; inset-inline-end: 18px; }
+  #sound { bottom: 18px; inset-inline-end: 18px; }
+  #lang { top: 60px; inset-inline-start: 22px; opacity: 1; }
+  #lang.hidden-intro { opacity: 0; pointer-events: none; }
+  body.ready .hud-btn { opacity: 1; }
+  #brand {
+    position: fixed; top: 22px; inset-inline-start: 22px; z-index: 30; font-family: "Orbitron", sans-serif;
+    font-weight: 900; letter-spacing: 5px; color: var(--gold); font-size: 15px; opacity: 0; transition: opacity .8s; pointer-events: none;
+  }
+  #hud {
+    position: fixed; inset-inline-start: 22px; bottom: 18px; z-index: 30; font-family: "Orbitron", sans-serif;
+    font-size: 10px; letter-spacing: 2px; color: var(--muted); line-height: 1.8; opacity: 0; transition: opacity .8s; pointer-events: none;
+  }
+  html[lang="ar"] #hud { font-family: "Cairo", sans-serif; letter-spacing: 0; font-size: 12px; }
+  #hud b { color: var(--gold); font-weight: 700; }
+  #hint {
+    position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); z-index: 30; font-size: 12px;
+    color: var(--muted); letter-spacing: 1px; opacity: 0; transition: opacity 1s; white-space: nowrap; pointer-events: none;
+  }
+  body.ready #brand, body.ready #hud, body.ready #hint { opacity: 1; }
+  body.hint-off #hint { opacity: 0; }
+
+  /* ---------- Labels ---------- */
+  #labels { position: fixed; inset: 0; z-index: 5; pointer-events: none; }
+  .label {
+    position: absolute; left: 0; top: 0; white-space: nowrap;
+    font-size: 9px; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase;
+    color: rgba(242,242,242,.8); text-shadow: 0 1px 6px #000;
+    opacity: 0; transition: opacity .35s, color .25s;
+  }
+  .label.hover { color: var(--gold); }
+  .label .soon { color: var(--gold); opacity: .85; }
+
+  /* ---------- App page ---------- */
+  #app-page {
+    position: fixed; top: 0; inset-inline-start: 0; bottom: 0; width: min(560px, 96vw); z-index: 40;
+    overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+    padding: 84px 40px 60px;
+    background: linear-gradient(90deg, rgba(3,4,8,.95), rgba(3,4,8,.88));
+    backdrop-filter: blur(14px);
+    border-inline-end: 1px solid rgba(255,214,10,.2);
+    transform: translateX(-105%); transition: transform .9s cubic-bezier(.2,.8,.2,1);
+    scrollbar-width: thin; scrollbar-color: #333 transparent;
+  }
+  #app-page.show { transform: translateX(0); }
+  html[dir="rtl"] #app-page { transform: translateX(105%); background: linear-gradient(270deg, rgba(3,4,8,.95), rgba(3,4,8,.88)); }
+  html[dir="rtl"] #app-page.show { transform: translateX(0); }
+  #close-app {
+    position: sticky; top: 0; float: inline-end; margin: -62px -10px 0 0; z-index: 2;
+    background: rgba(0,0,0,.5); border: 1px solid var(--line); color: var(--muted); padding: 8px 14px;
+    border-radius: 999px; font: inherit; font-size: 11px; cursor: pointer; letter-spacing: 1px;
+  }
+  #close-app:hover { color: var(--gold); border-color: var(--gold); }
+  .planet-dot {
+    width: 72px; height: 72px; border-radius: 50%; margin-bottom: 20px;
+    background: radial-gradient(circle at 32% 30%, #fff6c2, var(--c) 55%, #000 100%);
+    box-shadow: 0 0 40px -6px var(--c);
+  }
+  .kicker { font-size: 10px; letter-spacing: 4px; color: var(--gold); }
+  #app-page h2 { font-family: "Orbitron", sans-serif; font-size: 30px; margin: 8px 0 6px; letter-spacing: 2px; }
+  html[lang="ar"] #app-page h2 { font-family: "Cairo", sans-serif; letter-spacing: 0; font-weight: 900; }
+  .tag { color: var(--gold-soft); font-size: 15px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 6px; }
+  .chip { font-size: 11px; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line); color: #cfcfcf; background: rgba(255,255,255,.03); }
+  .chip.soon { border-color: var(--gold); color: var(--gold); background: rgba(255,214,10,.08); }
+  .section { margin-top: 34px; }
+  .section h3 {
+    font-size: 10px; letter-spacing: 3px; color: var(--gold); text-transform: uppercase;
+    margin-bottom: 14px; padding-bottom: 8px; border-bottom: 1px solid var(--line);
+  }
+  .section p { color: #c9c9c9; line-height: 1.75; font-size: 14px; }
+  .steps { list-style: none; counter-reset: s; display: grid; gap: 12px; }
+  .steps li { counter-increment: s; display: grid; grid-template-columns: 26px 1fr; gap: 12px; align-items: start; font-size: 14px; color: #ddd; line-height: 1.5; }
+  .steps li::before {
+    content: counter(s); width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+    font-size: 12px; font-weight: 700; color: #000; background: var(--gold); box-shadow: 0 0 12px rgba(255,214,10,.4);
+  }
+  .features { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .feature {
+    border: 1px solid var(--line); border-radius: 14px; padding: 14px; background: rgba(255,255,255,.02);
+    transition: border-color .25s, transform .25s;
+  }
+  .feature:hover { border-color: rgba(255,214,10,.4); transform: translateY(-2px); }
+  .feature h4 { font-size: 13px; margin-bottom: 6px; color: var(--text); }
+  .feature p { font-size: 12px; line-height: 1.6; color: var(--muted); }
+  .facts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 20px; font-size: 13px; }
+  .facts div span { display: block; color: var(--muted); font-size: 11px; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 3px; }
+  .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 36px; }
+  .btn {
+    padding: 12px 22px; border-radius: 999px; font: inherit; font-size: 14px; font-weight: 600;
+    cursor: pointer; border: 1px solid rgba(255,255,255,.2); background: transparent; color: var(--text);
+    text-decoration: none; transition: transform .2s, box-shadow .2s;
+  }
+  .btn.primary { background: var(--gold); color: #000; border-color: var(--gold); }
+  .btn.primary:hover { transform: translateY(-1px); box-shadow: 0 0 22px rgba(255,214,10,.35); }
+  .btn:disabled { background: transparent; color: var(--gold); border-color: rgba(255,214,10,.5); cursor: default; box-shadow: none; transform: none; }
+
+  #flash { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 25; transition: opacity .6s ease; }
+  #flash.on { opacity: .3; }
+
+  @media (max-width: 640px) {
+    #app-page { padding: 76px 22px 48px; }
+    .features { grid-template-columns: 1fr; }
+    .facts { grid-template-columns: 1fr; }
+  }
+
+</style>
+</head>
+<body>
+
+
+<canvas id="scene"></canvas>
+<div id="labels"></div>
+<div id="flash"></div>
+
+<div id="intro">
+  <div class="big">VOID</div>
+  <div class="sub" data-i18n="sub"></div>
+  <div class="tap" data-i18n="tap"></div>
+</div>
+
+<button id="lang" class="hud-btn" style="opacity:1">عربي</button>
+<button id="skip" class="hud-btn" data-i18n="skip"></button>
+<button id="sound" class="hud-btn"></button>
+<div id="brand">VOID</div>
+<div id="hint" data-i18n="hint"></div>
+<div id="hud">
+  <span data-i18n="ship"></span> <b data-i18n="shipName"></b><br>
+  <span data-i18n="status"></span> <b id="status"></b><br>
+  <span data-i18n="speed"></span> <b id="speed"></b>
+</div>
+
+<aside id="app-page">
+  <button id="close-app" data-i18n="back"></button>
+  <div class="planet-dot" id="ap-dot"></div>
+  <div class="kicker" id="ap-kicker"></div>
+  <h2 id="ap-name"></h2>
+  <div class="tag" id="ap-tag"></div>
+  <div class="chips" id="ap-chips"></div>
+
+  <div class="section"><h3 data-i18n="overview"></h3><p id="ap-overview"></p></div>
+  <div class="section"><h3 data-i18n="how"></h3><ol class="steps" id="ap-steps"></ol></div>
+  <div class="section"><h3 data-i18n="features"></h3><div class="features" id="ap-features"></div></div>
+  <div class="section"><h3 data-i18n="details"></h3><div class="facts" id="ap-facts"></div></div>
+
+  <div class="actions">
+    <button class="btn primary" id="ap-open"></button>
+  </div>
+</aside>
+
+
+
+
+<script type="module">
+// Verbatim scene script of the user's VOID Cosmos page; three.js r128 is bundled locally.
+import * as THREE from 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.module.js';
+function initCosmos() {
+    // ---------- UI strings ----------
+    const UI = {
+        en: {
+            sub: 'Entering the void', tap: 'TAP TO START ENGINE', skip: 'SKIP INTRO', hint: 'Drag to look around · Tap a world to dock',
+            ship: 'SHIP', shipName: 'VOID-1', status: 'STATUS', speed: 'SPEED', back: '← BACK TO SPACE',
+            overview: 'Overview', how: 'How it works', features: 'Features', details: 'Details',
+            platform: 'Platform', area: 'Area', connects: 'Connects via', privacy: 'Privacy', connectsVal: 'Void Bridge',
+            open: 'Open app', soon: 'Coming soon', soonTag: 'SOON', soonChip: 'Coming soon',
+            soundOn: 'SOUND ON', soundOff: 'SOUND OFF', kmh: 'km/s', world: 'WORLD', lang: 'عربي',
+            st: { drifting: 'DRIFTING', entering: 'ENTERING', docking: 'DOCKING', docked: 'DOCKED', returning: 'RETURNING' }
+        },
+        ar: {
+            sub: 'تدخل الفراغ', tap: 'اضغط لتشغيل المحرك', skip: 'تخطي المقدمة', hint: 'اسحب للتنقل · اضغط على أي كوكب للاقتراب',
+            ship: 'السفينة', shipName: 'VOID-1', status: 'الحالة', speed: 'السرعة', back: 'العودة للفضاء →',
+            overview: 'نظرة عامة', how: 'طريقة الاستخدام', features: 'المميزات', details: 'التفاصيل',
+            platform: 'المنصة', area: 'المجال', connects: 'يتصل عبر', privacy: 'الخصوصية', connectsVal: 'Void Bridge',
+            open: 'فتح التطبيق', soon: 'قريباً', soonTag: 'قريباً', soonChip: 'قريباً',
+            soundOn: 'الصوت: تشغيل', soundOff: 'الصوت: إيقاف', kmh: 'كم/ث', world: 'جرم سماوي', lang: 'English',
+            st: { drifting: 'طافية', entering: 'تدخل', docking: 'تقترب', docked: 'راسية', returning: 'تعود' }
+        }
+    };
+    let lang = 'en';
+    const ui = () => UI[lang];
+    // ---------- App data (from Void Apps notes, December 6, 2026) ----------
+    // soon: true shows the "Coming soon" badge
+    const APPS = [
+        { id: 'ahmed', kind: 'plain', tex: 'plain', color: '#ffd60a', accent: '#fff3a0', r: 12, orbit: 140, speed: .20,
+            category: { en: 'Launcher', ar: 'اللانشر' }, privacy: { en: 'Your own API key', ar: 'مفتاح API خاص بيك' },
+            en: { name: 'Void Ahmed', tag: 'The launcher and hub of the whole ecosystem',
+                overview: 'The launcher is the center every other Void app reports to, and the place you open everything from. Void Bridge lives inside it and holds the ecosystem together: live cards, widgets, the always-on display row and themes that apply everywhere.',
+                steps: ['Set Void Ahmed as your home launcher', 'Pair each Void app once through Void Bridge', 'Open anything fast with smart search or the command palette'],
+                features: [['Minimal cyberpunk look', 'Yellow-and-black theme with a depth wallpaper the clock overlaps.'], ['Focus profiles', 'Work, Personal, Night and Study, with scheduling.'], ['Hidden-apps vault', 'Hide apps and manage them with gestures and settings backup.'], ['Gemini assistant', 'Opens apps and prepares calls, using your own API key.']] },
+            ar: { name: 'Void Ahmed', tag: 'اللانشر ومركز المنظومة كلها',
+                overview: 'اللانشر هو المركز اللي كل تطبيقات Void بتبعتله، ومنه بتفتح كل حاجة. وجواه Void Bridge اللي بيخلي المنظومة مترابطة: كروت لايف، وويدجت، وسطر الـAOD، وثيمات بتتطبق على الكل.',
+                steps: ['اختار Void Ahmed كلانشر الرئيسي', 'اقرن كل تطبيق من Void مرة واحدة عن طريق Void Bridge', 'افتح أي حاجة بسرعة من البحث الذكي أو الـcommand palette'],
+                features: [['شكل سايبربانك مينيمال', 'ثيم أصفر وأسود، وخلفية بعمق والساعة بتتداخل معاها.'], ['بروفايلات فوكس', 'شغل، شخصي، ليل، ومذاكرة، بجدولة زمنية.'], ['خزانة التطبيقات المخفية', 'اخفي التطبيقات وإدارتها بالجيستشرز وباك أب للإعدادات.'], ['مساعد Gemini', 'يفتح التطبيقات ويجهز المكالمات، بمفتاح API بتاعك.']] } },
+        { id: 'am', kind: 'plain', tex: 'plain', color: '#ffcc00', accent: '#fff1a1', r: 13, orbit: 185, speed: .18,
+            ring: { in: 19, out: 30, tilt: -.5, op: .6 },
+            category: { en: 'Music', ar: 'موسيقى' }, privacy: { en: 'Local library', ar: 'مكتبة على جهازك' },
+            en: { name: 'AM Player', tag: 'Your music player',
+                overview: 'AM Player is the music app of the ecosystem. Build playlists, shape the sound with a 5-band equalizer, and pick from six themes, including Cyberpunk, AMOLED and Ocean, or build your own. Void Habits plays calm music here during focus sessions.',
+                steps: ['Build playlists and mark favorites', 'Shape the sound with an equalizer preset', 'Set a sleep timer and let music play in the background'],
+                features: [['Equalizer', '5 bands with presets. Bass tuned and confirmed.'], ['Sleep timer', 'Music stops on your schedule.'], ['Theme Studio', 'Six themes plus a custom theme builder.'], ['Home-screen card', 'Now-playing card and widget through Void Bridge.']] },
+            ar: { name: 'AM Player', tag: 'مشغل الموسيقى بتاعك',
+                overview: 'AM Player هو تطبيق الموسيقى في المنظومة. اعمل بلاي ليستس، وظبّط الصوت بإيكولايزر ٥ باند، واختار من ستة ثيمات، منها سايبربانك وأموليد وأوشن، أو اعمل ثيم خاص بيك. وجلسة الفوكس في Void Habits بتشغل موسيقى هادية عليه.',
+                steps: ['اعمل بلاي ليستس وحدد المفضلة', 'ظبّط الصوت ببريست جاهز من الإيكولايزر', 'اضبط سليب تايمر وخلي الموسيقى تشتغل في الخلفية'],
+                features: [['إيكولايزر', '٥ باند مع بريستس جاهزة. الباس شغال ومتأكد منه.'], ['سليب تايمر', 'الموسيقى بتقف على الوقت اللي تحدده.'], ['Theme Studio', 'ستة ثيمات وبناء ثيم خاص بيك.'], ['كارت على الشاشة الرئيسية', 'كارت وويدجت لللي شغال دلوقتي عن طريق Void Bridge.']] } },
+        { id: 'notes', kind: 'craters', tex: 'craters', color: '#ffe680', accent: '#b8900a', r: 14, orbit: 230, speed: .17,
+            category: { en: 'Productivity', ar: 'إنتاجية' }, privacy: { en: 'On device', ar: 'على جهازك' },
+            en: { name: 'Void Notes', tag: 'The fastest way to write something down',
+                overview: 'Write something down before you forget it, without opening an app and hunting for it. Notes gives you three quick ways in, so the thought is saved in seconds.',
+                steps: ['Tap the Quick Settings tile, a notification or the widget', 'Write the note, right from the widget if you like', 'The note is saved and ready the moment you need it'],
+                features: [['Quick Settings tile', 'Start a note from the shade in one tap.'], ['Notification entry', 'Write from a notification without opening the app.'], ['Home-screen widget', 'Write a note without opening the app at all.'], ['Fast by design', 'Built for speed so the idea does not slip away.']] },
+            ar: { name: 'Void Notes', tag: 'أسرع طريقة تكتب بيها حاجة',
+                overview: 'اكتب أي حاجة قبل ما تنساها، من غير ما تفتح تطبيق وتدور. عندك ثلاث طرق سريعة للنوتة، عشان الفكرة تتحفظ في ثواني.',
+                steps: ['اضغط تايل Quick Settings أو النوتيفيكيشن أو الويدجت', 'اكتب النوتة، وممكن تكتبها من الويدجت على طول', 'النوتة بتتحفظ وتكون جاهزة لما تحتاجها'],
+                features: [['تايل Quick Settings', 'ابدأ نوتة من الشيد بضغطة واحدة.'], ['من النوتيفيكيشن', 'اكتب من الإشعار من غير ما تفتح التطبيق.'], ['ويدجت الشاشة الرئيسية', 'اكتب نوتة من غير ما تفتح التطبيق أصلاً.'], ['سريع بالتصميم', 'مبني عشان السرعة، والفكرة ما تضيعش.']] } },
+        { id: 'clip', kind: 'cluster', color: '#ffd60a', r: 9, orbit: 275, speed: .16,
+            category: { en: 'Utilities', ar: 'أدوات' }, privacy: { en: 'On device', ar: 'على جهازك' },
+            en: { name: 'Void Clip', tag: 'Clipboard history',
+                overview: 'Everything you copy is kept in a history, so you can come back to it later instead of copying it again or searching for where it came from.',
+                steps: ['Copy anything as you normally do', 'Open Void Clip to see your history', 'Tap any item to bring it back'],
+                features: [['Saves as you copy', 'Every copied item is recorded automatically.'], ['Full history', 'Get back to anything you copied before.'], ['No hunting', 'Find text by its place in the history, not by memory.'], ['Simple and quick', 'A focused tool that does one job well.']] },
+            ar: { name: 'Void Clip', tag: 'سجل الحافظة',
+                overview: 'كل حاجة بتنسخها بتتحفظ في سجل، فترجع تلاقيها بعدين بدل ما تنسخها تاني أو تدور على المصدر.',
+                steps: ['انسخ أي حاجة زي ما بتعمل عادي', 'افتح Void Clip وشوف السجل', 'اضغط على أي عنصر عشان يرجع'],
+                features: [['بيحفظ وانت بتنسخ', 'كل حاجة بتنسخها بتتسجل أوتوماتيك.'], ['سجل كامل', 'ترجع لأي حاجة نسختها قبل كده.'], ['من غير دوران', 'لاقي النص من مكانه في السجل، مش من الذاكرة.'], ['بسيط وسريع', 'أداة مركزة بتعمل حاجة واحدة كويس.']] } },
+        { id: 'sky', kind: 'craters', tex: 'craters', color: '#e8b500', accent: '#7a5c00', r: 19, orbit: 320, speed: .14,
+            ring: { in: 23, out: 24, tilt: .2, op: .5 },
+            category: { en: 'Weather & Prayer', ar: 'الجو والصلاة' }, privacy: { en: 'Location used for Aswan', ar: 'الموقع للتطبيق في أسوان فقط' },
+            en: { name: 'Void Sky', tag: 'Aswan weather, prayer times and adhan',
+                overview: 'Weather and prayer times for Aswan, with a real adhan rather than an alarm tone. Pick a voice, get a reminder before each prayer, and see the next prayer at a glance on your home screen.',
+                steps: ['Open Void Sky to see the weather and prayer times', 'Choose an adhan voice and preview it', 'When the time comes, the adhan screen appears with a stop button'],
+                features: [['Real adhan', 'Seven voices, including Makkah, Madinah, Cairo, Alafasy, Al-Qatami and Al-Emadi. Downloaded once, then offline.'], ['Pre-adhan alert', 'A reminder 10 minutes before each prayer.'], ['Adhan screen', 'Appears even when the phone is locked. Any volume button stops it.'], ['Prayer widget and Qibla', 'A prayer-only widget, a Qibla compass, and forecasts with heat and dust-storm warnings.']] },
+            ar: { name: 'Void Sky', tag: 'أسوان: الجو ومواقيت الصلاة والأذان',
+                overview: 'الجو ومواقيت الصلاة في أسوان، والأذان الحقيقي مش نغمة منبه. اختار الصوت، واتنبه قبل كل صلاة، وشوف الصلاة الجاية على الشاشة الرئيسية من غير ما تفتح التطبيق.',
+                steps: ['افتح Void Sky وشوف الجو ومواقيت الصلاة', 'اختار صوت الأذان واسمعه قبل ما تحدد', 'لما الوقت يجي، شاشة الأذان بتظهر ومعاها زرار وقف'],
+                features: [['أذان حقيقي', '٧ أصوات، منها الحرم المكي والمدني والقاهرة والعفاسي والقطامي والعمادي. بتتنزل مرة وتشتغل أوفلاين.'], ['تنبيه قبل الأذان', 'تنبيه قبل كل صلاة بـ١٠ دقايق.'], ['شاشة الأذان', 'بتظهر حتى لو الموبايل مقفول. أي زرار صوت بيوقفه.'], ['ويدجت الصلاة والقبلة', 'ويدجت للصلاة بس، وبوصلة القبلة، وتوقعات فيها تحذيرات الحر والعواصف الترابية.']] } },
+        { id: 'habits', kind: 'star', color: '#ffd60a', r: 8, orbit: 365, speed: .13,
+            category: { en: 'Health & Focus', ar: 'صحة وتركيز' }, privacy: { en: 'On device', ar: 'على جهازك' },
+            en: { name: 'Void Habits', tag: 'Habits, streaks and focus',
+                overview: 'Keep something going every day. Track a habit and watch its streak grow in days. When you want to focus, a focus session plays calm music in AM Player.',
+                steps: ['Add a habit and check it off each day', 'Watch your streak grow', 'Start a focus session when you need to concentrate'],
+                features: [['Streak tracking', 'See how many days in a row you have kept a habit.'], ['Focus session', 'Calm music plays in AM Player while you work.'], ['Daily check-in', 'A simple daily routine that takes seconds.'], ['Connected to AM Player', 'Focus and music work together through Void Bridge.']] },
+            ar: { name: 'Void Habits', tag: 'عادات وسلاسل، وجلسة فوكس',
+                overview: 'عادات وسلاسل تحافظ بيها على حاجة كل يوم. ولو عايز تركز، جلسة الفوكس بتشغل موسيقى هادية في AM Player.',
+                steps: ['ضيف عادة وعلّم عليها كل يوم', 'شوف سلسلتك بتكبر', 'ابدأ جلسة فوكس لما تحتاج تركز'],
+                features: [['تتبع السلسلة', 'شوف كام يوم متتالي حافظت على العادة.'], ['جلسة فوكس', 'موسيقى هادية في AM Player وانت شغال.'], ['تسجيل يومي', 'روتين بسيط ياخد ثواني.'], ['مربوط بـAM Player', 'الفوكس والموسيقى شغالين مع بعض عن طريق Void Bridge.']] } },
+        { id: 'themes', kind: 'cloud', color: '#ffd60a', r: 26, orbit: 410, speed: .11,
+            category: { en: 'Design', ar: 'تصميم' }, privacy: { en: 'On device', ar: 'على جهازك' },
+            en: { name: 'Void Themes', tag: 'Themes for the whole ecosystem',
+                overview: 'Themes set colors, icons and fonts for the launcher and every Void app, so the look stays consistent across everything, not just inside one app.',
+                steps: ['Browse the 78 ready themes or generate new ones with Discover', 'Build a theme from scratch or from one of your photos', 'Apply it across the launcher and every Void app'],
+                features: [['Theme editor', 'Build a theme from scratch, color by color.'], ['78 ready themes', 'Plus a Discover generator for new ones.'], ['Theme from an image', 'Bring a picture and the theme comes out of it.'], ['Animated AMOLED wallpapers', 'Wallpapers that change automatically or with prayer times.']] },
+            ar: { name: 'Void Themes', tag: 'ثيمات لكل المنظومة',
+                overview: 'ثيمات كاملة: ألوان وأيقونات وخطوط للانشر ولكل تطبيقات Void، فالشكل يفضل متناسق في كل حاجة، مش جوه تطبيق واحد بس.',
+                steps: ['تصفح الـ٧٨ ثيم الجاهزين، أو ولّد ثيمات جديدة من Discover', 'اعمل ثيم من الصفر، أو من صورة من صورك', 'طبّقه على اللانشر وكل تطبيقات Void'],
+                features: [['محرر ثيمات', 'اعمل ثيم من الصفر، لون ورا لون.'], ['٧٨ ثيم جاهز', 'ومولّد Discover لثيمات جديدة.'], ['ثيم من صورة', 'هات صورة والثيم يطلع منها.'], ['خلفيات AMOLED متحركة', 'بتتغير أوتوماتيك أو مع مواقيت الصلاة.']] } },
+        { id: 'phone', kind: 'stripes', tex: 'stripes', color: '#e8b400', accent: '#fff1a1', r: 22, orbit: 455, speed: .10,
+            category: { en: 'Communication', ar: 'تواصل' }, privacy: { en: 'Calls stay on your device', ar: 'المكالمات على جهازك' },
+            en: { name: 'Void Phone', tag: 'The default phone app',
+                overview: 'The default phone app, with a new call screen, call recording, spam blocking and a call log for each contact. It is built to feel calm and clear, with colors that follow Void Themes.',
+                steps: ['Set Void Phone as your default phone app', 'Take calls on the new call screen, swipe to answer or reject', 'Use quick replies, favorites and call recording as you need'],
+                features: [['Call recording', 'Record calls when you need them.'], ['Spam blocking', 'Keeps unwanted callers away.'], ['Quick replies', 'Send a message when you reject a call.'], ['Call-screen styles', 'Six styles, a pulsing halo and colors from Void Themes.']] },
+            ar: { name: 'Void Phone', tag: 'تطبيق المكالمات الافتراضي',
+                overview: 'تطبيق المكالمات الافتراضي، بشاشة مكالمة جديدة، وتسجيل المكالمات، وحظر السبام، وسجل مكالمات لكل جهة اتصال. مصمم يكون هادي وواضح، والألوان بتتبع Void Themes.',
+                steps: ['اختار Void Phone كتطبيق المكالمات الافتراضي', 'رد على المكالمات من شاشة المكالمة الجديدة، اسحب للرد أو الرفض', 'استخدم الردود السريعة والمفضلة وتسجيل المكالمات لما تحتاجهم'],
+                features: [['تسجيل المكالمات', 'سجّل المكالمة لما تحتاج.'], ['حظر السبام', 'بيبعد الأرقام المزعجة.'], ['ردود سريعة', 'ابعت رسالة وانت بترفض المكالمة.'], ['ستايلات شاشة المكالمة', '٦ ستايلات، وهالة نابضة، وألوان من Void Themes.']] } },
+        { id: 'messages', kind: 'plain', tex: 'plain', color: '#fff1a1', accent: '#c99700', r: 14, orbit: 500, speed: .09,
+            ring: { in: 21, out: 22, tilt: .4, op: .4 },
+            category: { en: 'Communication', ar: 'تواصل' }, privacy: { en: 'On device', ar: 'على جهازك' },
+            en: { name: 'Void Messages', tag: 'The default messaging app',
+                overview: 'The default messaging app, tuned to open instantly instead of hanging. It loads your latest conversations from a local cache first, then fills in the rest in the background.',
+                steps: ['Set Void Messages as your default messaging app', 'Open it and your latest conversations appear at once', 'Keep chatting while older messages load in the background'],
+                features: [['Opens instantly', 'Shows your recent threads from a local cache.'], ['Smooth loading', 'The rest of the history loads quietly behind the scenes.'], ['Stable on open', 'Fixed a crash that used to happen when the app opened.'], ['Default messaging', 'Works as your everyday messaging app.']] },
+            ar: { name: 'Void Messages', tag: 'تطبيق الرسائل الافتراضي',
+                overview: 'تطبيق الرسائل الافتراضي، متظبط يفتح على طول من غير ما يقفل. بيحمّل آخر المحادثات من الكاش الأول، والباقي بيتحمل في الخلفية.',
+                steps: ['اختار Void Messages كتطبيق الرسائل الافتراضي', 'افتحه وآخر المحادثات تظهر على طول', 'كمّل كلام وانت الرسايل القديمة بتتحمل في الخلفية'],
+                features: [['بيفتح فوراً', 'بيعرض المحادثات الأخيرة من الكاش.'], ['تحميل سلس', 'باقي الأرشيف بيتحمل بهدوء في الخلفية.'], ['ثابت وقت الفتح', 'اتصلح كراش كان بيحصل وقت فتح التطبيق.'], ['تطبيق الرسائل الافتراضي', 'بيشتغل كتطبيق رسايلك اليومي.']] } },
+        { id: 'gallery', kind: 'spiral', color: '#ffd60a', r: 6, orbit: 545, speed: .08,
+            category: { en: 'Photos', ar: 'صور' }, privacy: { en: 'On device', ar: 'على جهازك' },
+            en: { name: 'Void Gallery', tag: 'Photo and video gallery',
+                overview: 'Your photo and video gallery, reworked to open and load faster. Images load progressively, thumbnails are cached, and indexing happens in the background to keep it light.',
+                steps: ['Open Void Gallery and your photos appear quickly', 'Scroll through images as they load progressively', 'Let background indexing keep search and albums up to date'],
+                features: [['Progressive loading', 'Images appear as you scroll, not all at once.'], ['Thumbnail cache', 'Previews load instantly after the first view.'], ['Background indexing', 'Keeps your library ready without slowing you down.'], ['Light and quick', 'A speed pass to keep the gallery responsive.']] },
+            ar: { name: 'Void Gallery', tag: 'معرض الصور والفيديو',
+                overview: 'معرض الصور والفيديو بتاعك، اتعمله تعديل عشان يفتح ويحمّل أسرع. الصور بتحمّل تدريجياً، والمصغرات بتتحفظ في الكاش، والفهرسة بتحصل في الخلفية عشان يفضل خفيف.',
+                steps: ['افتح Void Gallery وصورك تظهر بسرعة', 'اسكرول والصور بتحمّل تدريجياً', 'خلي الفهرسة في الخلفية تحدّث البحث والألبومات'],
+                features: [['تحميل تدريجي', 'الصور بتظهر وانت بتسكرول، مش كلها مرة واحدة.'], ['كاش للمصغرات', 'المعاينات بتظهر فوراً بعد أول مرة.'], ['فهرسة في الخلفية', 'المكتبة جاهزة من غير ما تبطّئ حاجة.'], ['خفيف وسريع', 'تعديل سرعة عشان المعرض يفضل سريع.']] } },
+        { id: 'files', kind: 'plain', tex: 'craters', color: '#ffd60a', accent: '#a67c00', r: 18, orbit: 590, speed: .07,
+            ring: { in: 24, out: 36, tilt: -.4, op: .7 },
+            category: { en: 'Files', ar: 'ملفات' }, privacy: { en: 'On device', ar: 'على جهازك' },
+            en: { name: 'Void Files', tag: 'File manager',
+                overview: 'A file manager built around what you need first: the newest files appear at the top, hidden files are visible when you want them, and a cleaner helps you remove what you no longer need, with a confirmation before anything is deleted.',
+                steps: ['Open Void Files and the newest items are at the top', 'Show hidden files when you need them', 'Use the cleaner and confirm before anything is removed'],
+                features: [['Recent files first', 'The latest additions are at the top of the home screen.'], ['Hidden files', 'Show them whenever you need to.'], ['Cleaner', 'Removes what you no longer need, always with confirmation.'], ['Reliable cleaner', 'Error handling and a retry screen keep it from closing unexpectedly.']] },
+            ar: { name: 'Void Files', tag: 'مدير الملفات',
+                overview: 'مدير ملفات مبني على اللي محتاجه الأول: الأحدث بيظهر فوق، والملفات المخفية بتظهر لما تحب، والـCleaner بيساعدك تشيل اللي مش محتاجه، مع تأكيد قبل أي حذف.',
+                steps: ['افتح Void Files والأحدث فوق', 'اعرض الملفات المخفية لما تحتاجها', 'استخدم الـCleaner وأكد قبل ما أي حاجة تتشال'],
+                features: [['الملفات الأحدث الأول', 'آخر الإضافات فوق في الشاشة الرئيسية.'], ['الملفات المخفية', 'اعرضها وقت ما تحب.'], ['الـCleaner', 'بيشيل اللي مش محتاجه، ودايماً بتأكيد.'], ['Cleaner موثوق', 'معالجة للأخطاء وشاشة إعادة محاولة عشان ما يقفلش فجأة.']] } },
+        { id: 'watch', kind: 'plain', tex: 'plain', color: '#fff6c2', accent: '#c99700', r: 16, orbit: 635, speed: .06,
+            ring: { in: 22, out: 26, tilt: 1.35, op: .8 },
+            soon: true,
+            category: { en: 'Wearables', ar: 'ساعات' }, privacy: { en: 'Connects directly to your watch', ar: 'اتصال مباشر بالساعة' },
+            en: { name: 'Void Watch', tag: 'Companion for the oraimo Watch 5R',
+                overview: 'The companion app for the oraimo Watch 5R. It connects to the watch directly, without the oraimo Health app or its account, and brings notifications, music control and your own watch faces to your wrist.',
+                steps: ['Pair the watch directly with Void Watch', 'Choose a watch face from the list and it changes on the watch', 'See notifications and control music from your wrist'],
+                features: [['Direct pairing', 'Connects to the watch with no oraimo Health account needed.'], ['Notifications', 'Messages reach the watch with correct Arabic text.'], ['Music control', 'See the current track and what plays next.'], ['Watch faces', 'Pick from the list and see which one is active.']] },
+            ar: { name: 'Void Watch', tag: 'ساعة أورايمو Watch 5R',
+                overview: 'تطبيق الساعة المرافق لـ oraimo Watch 5R. بيتوصل بالساعة مباشرة من غير تطبيق oraimo Health ولا حسابه، وبيجيب الإشعارات والتحكم في الموسيقى ووجوه الساعة اللي تختارها لمعصمك.',
+                steps: ['اقرن الساعة مباشرة بـ Void Watch', 'اختار وش الساعة من القائمة وهيتغير على الساعة', 'شوف الإشعارات وتحكم في الموسيقى من معصمك'],
+                features: [['اقتران مباشر', 'بيتوصل بالساعة من غير حساب oraimo Health.'], ['الإشعارات', 'الرسايل بتوصل للساعة والعربي فيها صح.'], ['التحكم في الموسيقى', 'شوف المقطع الحالي واللي بعده.'], ['وجوه الساعة', 'اختار من القائمة وشوف الوش النشط.']] } }
+    ];
+    // ---------- Renderer / scene ----------
+    const canvas = document.getElementById('scene');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.setClearColor(0x000000, 1);
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.Fog(0x000000, 900, 2100);
+    const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.5, 6000);
+    camera.position.set(0, 350, 2400);
+    camera.lookAt(0, 0, 0);
+    scene.add(new THREE.AmbientLight(0xffffff, 0.22));
+    const sunLight = new THREE.PointLight(0xffe08a, 2.2, 0, 0);
+    scene.add(sunLight);
+    // ---------- Textures / helpers ----------
+    function radialTex(stops) {
+        const c = document.createElement('canvas');
+        c.width = c.height = 256;
+        const g = c.getContext('2d');
+        const grd = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+        stops.forEach(([o, col]) => grd.addColorStop(o, col));
+        g.fillStyle = grd;
+        g.fillRect(0, 0, 256, 256);
+        return new THREE.CanvasTexture(c);
+    }
+    const glowTex = radialTex([[0, 'rgba(255,255,255,1)'], [.25, 'rgba(255,255,255,.5)'], [1, 'rgba(255,255,255,0)']]);
+    function cloudTex() {
+        const c = document.createElement('canvas');
+        c.width = c.height = 256;
+        const g = c.getContext('2d');
+        for (let i = 0; i < 70; i++) {
+            const x = 128 + (Math.random() - .5) * 120, y = 128 + (Math.random() - .5) * 120, r = 10 + Math.random() * 34;
+            const grd = g.createRadialGradient(x, y, 0, x, y, r);
+            grd.addColorStop(0, 'rgba(255,240,180,.35)');
+            grd.addColorStop(1, 'rgba(255,240,180,0)');
+            g.fillStyle = grd;
+            g.fillRect(x - r, y - r, r * 2, r * 2);
+        }
+        return new THREE.CanvasTexture(c);
+    }
+    function planetTex(type, base, accent) {
+        const c = document.createElement('canvas');
+        c.width = 512;
+        c.height = 256;
+        const g = c.getContext('2d');
+        g.fillStyle = base;
+        g.fillRect(0, 0, 512, 256);
+        if (type === 'stripes') {
+            for (let y = 0; y < 256; y += 14) {
+                g.fillStyle = Math.random() < .5 ? accent : 'rgba(255,255,255,.12)';
+                g.fillRect(0, y + Math.random() * 4, 512, 6 + Math.random() * 6);
+            }
+            g.fillStyle = '#c2410c';
+            g.beginPath();
+            g.ellipse(340, 150, 24, 13, 0, 0, Math.PI * 2);
+            g.fill();
+        }
+        else if (type === 'craters') {
+            for (let i = 0; i < 110; i++) {
+                const x = Math.random() * 512, y = Math.random() * 256, r = 2 + Math.random() * 18;
+                g.fillStyle = accent;
+                g.globalAlpha = .45;
+                g.beginPath();
+                g.arc(x, y, r, 0, Math.PI * 2);
+                g.fill();
+                g.globalAlpha = .25;
+                g.strokeStyle = '#fff';
+                g.stroke();
+            }
+            g.globalAlpha = 1;
+        }
+        else {
+            for (let i = 0; i < 320; i++) {
+                g.fillStyle = `rgba(255,255,255,${Math.random() * .09})`;
+                g.beginPath();
+                g.arc(Math.random() * 512, Math.random() * 256, Math.random() * 22, 0, Math.PI * 2);
+                g.fill();
+            }
+        }
+        return new THREE.CanvasTexture(c);
+    }
+    function orbitLine(radius, opacity) {
+        const pts = [];
+        for (let i = 0; i <= 160; i++) {
+            const a = (i / 160) * Math.PI * 2;
+            pts.push(new THREE.Vector3(Math.cos(a) * radius, 0, Math.sin(a) * radius));
+        }
+        return new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0xffd60a, transparent: true, opacity }));
+    }
+    function particleCloud(count, fn, size) {
+        const pos = new Float32Array(count * 3);
+        for (let i = 0; i < count; i++) {
+            const [x, y, z] = fn(i, count);
+            pos[i * 3] = x;
+            pos[i * 3 + 1] = y;
+            pos[i * 3 + 2] = z;
+        }
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+        return new THREE.Points(geo, new THREE.PointsMaterial({
+            color: 0xffd60a, size, transparent: true, opacity: .95, depthWrite: false, blending: THREE.AdditiveBlending
+        }));
+    }
+    // ---------- Sun ----------
+    const sunGroup = new THREE.Group();
+    const sunMesh = new THREE.Mesh(new THREE.SphereGeometry(50, 64, 48), new THREE.MeshBasicMaterial({ color: 0xffe27a }));
+    sunGroup.add(sunMesh);
+    const sunGlow1 = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xffd60a, transparent: true, opacity: .9, blending: THREE.AdditiveBlending, depthWrite: false }));
+    sunGlow1.scale.set(190, 190, 1);
+    const sunGlow2 = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xffb020, transparent: true, opacity: .35, blending: THREE.AdditiveBlending, depthWrite: false }));
+    sunGlow2.scale.set(480, 480, 1);
+    sunGroup.add(sunGlow1, sunGlow2);
+    scene.add(sunGroup);
+    // ---------- Starfield ----------
+    const stars = (() => {
+        const N = 4000, pos = new Float32Array(N * 3);
+        for (let i = 0; i < N; i++) {
+            const r = 2800 + Math.random() * 1600, th = Math.random() * Math.PI * 2, ph = Math.acos(2 * Math.random() - 1);
+            pos[i * 3] = r * Math.sin(ph) * Math.cos(th);
+            pos[i * 3 + 1] = r * Math.sin(ph) * Math.sin(th);
+            pos[i * 3 + 2] = r * Math.cos(ph);
+        }
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+        const pts = new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xfff2c4, size: 3, fog: false, transparent: true, opacity: .9 }));
+        scene.add(pts);
+        return pts;
+    })();
+    // ---------- Bodies ----------
+    const bodies = APPS.map((cfg, i) => {
+        const group = new THREE.Group();
+        const spin = new THREE.Group();
+        group.add(spin);
+        let hitRadius = cfg.r + 8;
+        if (cfg.kind === 'cluster') {
+            spin.add(new THREE.Mesh(new THREE.SphereGeometry(cfg.r * .6, 32, 24), new THREE.MeshBasicMaterial({ color: 0xffe27a })));
+            spin.add(particleCloud(180, (k) => {
+                const a = (k / 180) * Math.PI * 2 + Math.random() * .2;
+                const rr = cfg.r * 2.6 + (Math.random() - .5) * cfg.r * .8;
+                return [Math.cos(a) * rr, (Math.random() - .5) * 3, Math.sin(a) * rr];
+            }, 2.4));
+            hitRadius = cfg.r * 3.2;
+        }
+        else if (cfg.kind === 'spiral') {
+            spin.add(new THREE.Mesh(new THREE.SphereGeometry(cfg.r * .7, 32, 24), new THREE.MeshBasicMaterial({ color: 0xffe27a })));
+            spin.add(particleCloud(300, (k, n) => {
+                const t = k / n, a = t * Math.PI * 6, rr = 6 + t * 34;
+                return [Math.cos(a) * rr + (Math.random() - .5) * 3, (Math.random() - .5) * 2, Math.sin(a) * rr + (Math.random() - .5) * 3];
+            }, 2.2));
+            hitRadius = 42;
+        }
+        else if (cfg.kind === 'star') {
+            spin.add(new THREE.Mesh(new THREE.OctahedronGeometry(cfg.r * 1.4, 0), new THREE.MeshBasicMaterial({ color: cfg.color })));
+        }
+        else if (cfg.kind === 'cloud') {
+            const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: cloudTex(), color: 0xffffff, transparent: true, opacity: .9, blending: THREE.AdditiveBlending, depthWrite: false }));
+            sp.scale.set(cfg.r * 4, cfg.r * 4, 1);
+            group.add(sp);
+            spin.add(new THREE.Mesh(new THREE.SphereGeometry(cfg.r * .35, 24, 16), new THREE.MeshBasicMaterial({ color: 0xfff6c2 })));
+            hitRadius = cfg.r * 2;
+        }
+        else {
+            const mat = new THREE.MeshStandardMaterial({
+                map: planetTex(cfg.tex || 'plain', cfg.color, cfg.accent || '#c99700'),
+                roughness: .85, metalness: 0,
+                emissive: new THREE.Color(cfg.color), emissiveIntensity: .12
+            });
+            spin.add(new THREE.Mesh(new THREE.SphereGeometry(cfg.r, 48, 32), mat));
+        }
+        if (cfg.ring) {
+            const ring = new THREE.Mesh(new THREE.RingGeometry(cfg.ring.in, cfg.ring.out, 96), new THREE.MeshBasicMaterial({ color: 0xffd60a, side: THREE.DoubleSide, transparent: true, opacity: cfg.ring.op, depthWrite: false }));
+            ring.rotation.x = Math.PI / 2 + cfg.ring.tilt;
+            ring.rotation.z = cfg.ring.tilt * .3;
+            spin.add(ring);
+            hitRadius = Math.max(hitRadius, cfg.ring.out + 4);
+        }
+        if (cfg.kind !== 'cloud') {
+            const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: new THREE.Color(cfg.color), transparent: true, opacity: .35, blending: THREE.AdditiveBlending, depthWrite: false }));
+            glow.scale.set(cfg.r * 4.5, cfg.r * 4.5, 1);
+            group.add(glow);
+        }
+        const hit = new THREE.Mesh(new THREE.SphereGeometry(hitRadius, 16, 12), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
+        hit.userData.index = i;
+        group.add(hit);
+        scene.add(group);
+        scene.add(orbitLine(cfg.orbit, .12));
+        const occ = spin.children.find(c => c.isMesh) || null;
+        const label = document.createElement('div');
+        label.className = 'label';
+        document.getElementById('labels').appendChild(label);
+        return {
+            cfg, group, spin, hit, occ, label, hitR: hitRadius,
+            angle: Math.random() * Math.PI * 2,
+            scale: 1, targetScale: 1,
+            worldPos: new THREE.Vector3()
+        };
+    });
+    const hitMeshes = bodies.map(b => b.hit);
+    const occluders = [sunMesh, ...bodies.map(b => b.occ).filter(Boolean)];
+    // ---------- Camera pose ----------
+    const SHIP = { theta: 0.6, dist: 820, height: 260 };
+    const lookTarget = new THREE.Vector3(0, 0, 0);
+    function homePose() {
+        return new THREE.Vector3(Math.sin(SHIP.theta) * SHIP.dist, SHIP.height, Math.cos(SHIP.theta) * SHIP.dist);
+    }
+    // ---------- Engine sound (Web Audio, procedural) ----------
+    let audio = null;
+    let soundOn = true;
+    function initAudio() {
+        if (audio)
+            return;
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC)
+            return;
+        const ctx = new AC();
+        const len = ctx.sampleRate * 2;
+        const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+        const d = buf.getChannelData(0);
+        let last = 0;
+        for (let i = 0; i < len; i++) {
+            const w = Math.random() * 2 - 1;
+            last = (last + .02 * w) / 1.02;
+            d[i] = last * 3.5;
+        }
+        const noise = ctx.createBufferSource();
+        noise.buffer = buf;
+        noise.loop = true;
+        const noiseLp = ctx.createBiquadFilter();
+        noiseLp.type = 'lowpass';
+        noiseLp.frequency.value = 260;
+        noiseLp.Q.value = .7;
+        const osc = ctx.createOscillator();
+        osc.type = 'sawtooth';
+        osc.frequency.value = 46;
+        const oscLp = ctx.createBiquadFilter();
+        oscLp.type = 'lowpass';
+        oscLp.frequency.value = 160;
+        const oscGain = ctx.createGain();
+        oscGain.gain.value = .045;
+        const hiBuf = ctx.createBufferSource();
+        hiBuf.buffer = buf;
+        hiBuf.loop = true;
+        hiBuf.playbackRate.value = 1.6;
+        const hiBp = ctx.createBiquadFilter();
+        hiBp.type = 'bandpass';
+        hiBp.frequency.value = 900;
+        hiBp.Q.value = .9;
+        const hiGain = ctx.createGain();
+        hiGain.gain.value = 0;
+        const master = ctx.createGain();
+        master.gain.value = 0;
+        const comp = ctx.createDynamicsCompressor();
+        noise.connect(noiseLp);
+        noiseLp.connect(master);
+        osc.connect(oscLp);
+        oscLp.connect(oscGain);
+        oscGain.connect(master);
+        hiBuf.connect(hiBp);
+        hiBp.connect(hiGain);
+        hiGain.connect(master);
+        master.connect(comp);
+        comp.connect(ctx.destination);
+        noise.start();
+        osc.start();
+        hiBuf.start();
+        audio = { ctx, master, noiseLp, osc, hiGain, hiBp };
+    }
+    function updateAudio(burn, state) {
+        if (!audio)
+            return;
+        const { ctx, master, noiseLp, osc, hiGain, hiBp } = audio;
+        const base = { intro: .5, flying: .6, space: .35, docked: .18 }[state] ?? .35;
+        const target = soundOn ? base * (0.55 + burn * 0.45) : 0;
+        master.gain.setTargetAtTime(target * .9, ctx.currentTime, .25);
+        noiseLp.frequency.setTargetAtTime(240 + burn * 900, ctx.currentTime, .2);
+        osc.frequency.setTargetAtTime(44 + burn * 26, ctx.currentTime, .2);
+        hiGain.gain.setTargetAtTime(burn * .35, ctx.currentTime, .15);
+        hiBp.frequency.setTargetAtTime(700 + burn * 900, ctx.currentTime, .2);
+    }
+    // ---------- Language ----------
+    const langBtn = document.getElementById('lang');
+    const soundBtn = document.getElementById('sound');
+    const statusEl = document.getElementById('status');
+    const speedEl = document.getElementById('speed');
+    function nameOf(cfg) { return cfg[lang].name; }
+    function applyStaticText() {
+        const u = ui();
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+            const key = el.getAttribute('data-i18n');
+            if (u[key] !== undefined)
+                el.textContent = u[key];
+        });
+        soundBtn.textContent = soundOn ? u.soundOn : u.soundOff;
+        langBtn.textContent = u.lang;
+        document.documentElement.lang = lang;
+        document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+        bodies.forEach(b => {
+            b.label.innerHTML = nameOf(b.cfg).toUpperCase() + (b.cfg.soon ? ` <span class="soon">· ${u.soonTag}</span>` : '');
+        });
+        renderStatus();
+        if (activeBody)
+            showAppPage(activeBody, true);
+    }
+    langBtn.addEventListener('click', e => {
+        e.stopPropagation();
+        lang = lang === 'en' ? 'ar' : 'en';
+        applyStaticText();
+    });
+    soundBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        initAudio();
+        soundOn = !soundOn;
+        soundBtn.textContent = soundOn ? ui().soundOn : ui().soundOff;
+        if (audio && soundOn && audio.ctx.state === 'suspended')
+            audio.ctx.resume();
+    });
+    // ---------- Mode / flight ----------
+    let mode = 'intro'; // intro | flying | space | docked
+    let flight = null;
+    let activeBody = null;
+    let hovered = null;
+    let statusKey = 'drifting';
+    let elapsed = 0, introT = 0, introStarted = false;
+    let burnLevel = 0;
+    const INTRO_DELAY = 2.8;
+    const introEl = document.getElementById('intro');
+    const flashEl = document.getElementById('flash');
+    const appPage = document.getElementById('app-page');
+    function renderStatus() {
+        const u = ui();
+        const label = u.st[statusKey] || u.st.drifting;
+        statusEl.textContent = activeBody && (statusKey === 'docking' || statusKey === 'docked')
+            ? `${label} · ${nameOf(activeBody.cfg).toUpperCase()}` : label;
+    }
+    function setStatus(key) { statusKey = key; renderStatus(); }
+    function easeInOut(t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+    function easeOut(t) { return 1 - Math.pow(1 - t, 3); }
+    function startIntroFlight() {
+        if (introStarted)
+            return;
+        introStarted = true;
+        introEl.classList.add('flying');
+        flight = { kind: 'intro', from: camera.position.clone(), fromLook: new THREE.Vector3(), t: 0, dur: 5.2 };
+        mode = 'flying';
+        setStatus('entering');
+        setTimeout(() => introEl.classList.add('gone'), 1400);
+        setTimeout(() => document.body.classList.add('ready'), 2600);
+        setTimeout(() => document.body.classList.add('hint-off'), 11000);
+    }
+    function flyToBody(body) {
+        if (mode !== 'space')
+            return;
+        const bodyPos = body.group.position.clone();
+        const dir = camera.position.clone().sub(bodyPos).normalize();
+        flight = { kind: 'dock', from: camera.position.clone(), fromLook: lookTarget.clone(), dir, body, t: 0, dur: 2.6 };
+        activeBody = body;
+        mode = 'flying';
+        setStatus('docking');
+        flashEl.classList.add('on');
+        setTimeout(() => flashEl.classList.remove('on'), 320);
+        appPage.classList.remove('show');
+        appPage.scrollTop = 0;
+    }
+    function flyHome() {
+        if (!activeBody) {
+            mode = 'space';
+            return;
+        }
+        flight = { kind: 'return', from: camera.position.clone(), fromLook: lookTarget.clone(), t: 0, dur: 2.2 };
+        mode = 'flying';
+        appPage.classList.remove('show');
+        setStatus('returning');
+        activeBody = null;
+    }
+    function fill(id, html) { document.getElementById(id).innerHTML = html; }
+    function showAppPage(body, silent) {
+        const c = body.cfg, u = ui(), t = c[lang];
+        document.getElementById('ap-dot').style.setProperty('--c', c.color);
+        document.getElementById('ap-kicker').textContent = u.world + ' · ' + c.id.toUpperCase();
+        document.getElementById('ap-name').textContent = t.name;
+        document.getElementById('ap-tag').textContent = t.tag;
+        fill('ap-chips', ['Android'].map(p => `<span class="chip">${p}</span>`).join('') +
+            `<span class="chip">${c.category[lang]}</span>` +
+            (c.soon ? `<span class="chip soon">${u.soonChip}</span>` : ''));
+        fill('ap-overview', t.overview);
+        fill('ap-steps', t.steps.map(s => `<li>${s}</li>`).join(''));
+        fill('ap-features', t.features.map(([h, d]) => `<div class="feature"><h4>${h}</h4><p>${d}</p></div>`).join(''));
+        fill('ap-facts', [
+            [u.platform, 'Android'], [u.area, c.category[lang]],
+            [u.connects, u.connectsVal], [u.privacy, c.privacy[lang]]
+        ].map(([k, v]) => `<div><span>${k}</span>${v}</div>`).join(''));
+        const openBtn = document.getElementById('ap-open');
+        if (c.soon) {
+            openBtn.textContent = u.soon;
+            openBtn.disabled = true;
+            openBtn.className = 'btn';
+        }
+        else {
+            openBtn.textContent = u.open;
+            openBtn.disabled = false;
+            openBtn.className = 'btn primary';
+        }
+        if (!silent)
+            appPage.classList.add('show');
+    }
+    function updateFlight(dt) {
+        flight.t += dt;
+        const p = Math.min(flight.t / flight.dur, 1);
+        const e = flight.kind === 'intro' ? easeOut(p) : easeInOut(p);
+        let toPos, toLook;
+        if (flight.kind === 'dock') {
+            const bp = flight.body.group.position;
+            toPos = bp.clone().add(flight.dir.clone().multiplyScalar(flight.body.cfg.r * 4.2 + 30));
+            toLook = bp;
+        }
+        else {
+            toPos = homePose();
+            toLook = new THREE.Vector3();
+        }
+        const prev = camera.position.clone();
+        camera.position.lerpVectors(flight.from, toPos, e);
+        lookTarget.lerpVectors(flight.fromLook, toLook, e);
+        const burn = Math.sin(p * Math.PI);
+        burnLevel = burn;
+        camera.position.x += (Math.random() - .5) * burn * 1.4;
+        camera.position.y += (Math.random() - .5) * burn * 1.4;
+        camera.fov = 60 + burn * 14;
+        camera.updateProjectionMatrix();
+        camera.lookAt(lookTarget);
+        const v = camera.position.distanceTo(prev) / Math.max(dt, .001);
+        speedEl.textContent = Math.round(v * 2.4) + ' ' + ui().kmh;
+        if (p >= 1) {
+            if (flight.kind === 'dock') {
+                mode = 'docked';
+                setStatus('docked');
+                showAppPage(flight.body);
+            }
+            else {
+                mode = 'space';
+                setStatus('drifting');
+            }
+            flight = null;
+        }
+    }
+    // ---------- Occlusion + screen-space picking (touch friendly) ----------
+    const camPos = new THREE.Vector3();
+    const ray = new THREE.Raycaster();
+    function isOccluded(b) {
+        camPos.copy(camera.position);
+        const dir = b.worldPos.clone().sub(camPos);
+        const dist = dir.length();
+        ray.set(camPos, dir.normalize());
+        ray.far = dist;
+        const list = occluders.filter(o => o !== b.occ);
+        const hits = ray.intersectObjects(list, false);
+        return hits.length > 0 && hits[0].distance < dist - b.cfg.r;
+    }
+    function pickAtScreen(x, y) {
+        let best = null, bestScore = Infinity;
+        const tmpV = new THREE.Vector3();
+        for (const b of bodies) {
+            b.group.getWorldPosition(b.worldPos);
+            tmpV.copy(b.worldPos).project(camera);
+            if (tmpV.z >= 1)
+                continue;
+            const sx = (tmpV.x * .5 + .5) * innerWidth;
+            const sy = (-tmpV.y * .5 + .5) * innerHeight;
+            const dist = b.worldPos.distanceTo(camera.position);
+            const pxPerUnit = innerHeight / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) * dist);
+            const radiusPx = Math.max(38, b.hitR * pxPerUnit * .9);
+            const d = Math.hypot(sx - x, sy - y);
+            if (d > radiusPx)
+                continue;
+            if (isOccluded(b))
+                continue;
+            const score = d / radiusPx;
+            if (score < bestScore) {
+                bestScore = score;
+                best = b;
+            }
+        }
+        return best;
+    }
+    // ---------- Input ----------
+    let dragging = false, dragMoved = false, lastX = 0, lastY = 0, downX = 0, downY = 0, downT = 0;
+    const mouseNDC = new THREE.Vector2(9, 9);
+    const raycaster = new THREE.Raycaster();
+    let mouseY01 = 0;
+    const unlock = () => {
+        initAudio();
+        if (audio && audio.ctx.state === 'suspended')
+            audio.ctx.resume();
+        window.removeEventListener('pointerdown', unlock);
+        window.removeEventListener('keydown', unlock);
+    };
+    window.addEventListener('pointerdown', unlock);
+    window.addEventListener('keydown', unlock);
+    introEl.addEventListener('click', () => { if (!introStarted)
+        startIntroFlight(); });
+    canvas.addEventListener('pointerdown', e => {
+        dragging = true;
+        dragMoved = false;
+        lastX = downX = e.clientX;
+        lastY = downY = e.clientY;
+        downT = performance.now();
+        mouseNDC.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+    });
+    window.addEventListener('pointermove', e => {
+        mouseNDC.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+        mouseY01 = e.clientY / innerHeight - .5;
+        if (dragging && mode === 'space') {
+            const dx = e.clientX - lastX;
+            if (Math.hypot(e.clientX - downX, e.clientY - downY) > 10)
+                dragMoved = true;
+            if (dragMoved) {
+                SHIP.theta -= dx * .005;
+                SHIP.height = Math.max(-200, Math.min(700, SHIP.height + (e.clientY - lastY) * 1.2));
+            }
+        }
+        lastX = e.clientX;
+        lastY = e.clientY;
+    });
+    window.addEventListener('pointerup', e => {
+        if (!dragging)
+            return;
+        dragging = false;
+        const quick = performance.now() - downT < 700;
+        if (!dragMoved && quick && mode === 'space') {
+            const hit = pickAtScreen(e.clientX, e.clientY);
+            if (hit)
+                flyToBody(hit);
+        }
+    });
+    window.addEventListener('pointercancel', () => { dragging = false; });
+    window.addEventListener('wheel', e => {
+        if (mode === 'space')
+            SHIP.dist = Math.max(520, Math.min(1100, SHIP.dist + e.deltaY * .5));
+    }, { passive: true });
+    window.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && mode === 'docked')
+            flyHome();
+    });
+    document.getElementById('close-app').addEventListener('click', flyHome);
+    document.getElementById('ap-open').addEventListener('click', e => e.preventDefault());
+    document.getElementById('skip').addEventListener('click', () => {
+        if (introStarted)
+            return;
+        introStarted = true;
+        introEl.classList.add('gone');
+        camera.position.copy(homePose());
+        camera.lookAt(0, 0, 0);
+        mode = 'space';
+        setStatus('drifting');
+        document.body.classList.add('ready');
+        document.getElementById('skip').style.display = 'none';
+    });
+    // ---------- Loop ----------
+    const tmp = new THREE.Vector3();
+    let last = performance.now();
+    function frame(now) {
+        const dt = Math.min((now - last) / 1000, .05);
+        last = now;
+        elapsed += dt;
+        if (mode === 'intro') {
+            introT += dt;
+            if (introT > INTRO_DELAY)
+                startIntroFlight();
+        }
+        sunGlow1.material.opacity = .85 + Math.sin(elapsed * 1.3) * .08;
+        sunLight.intensity = 2.2 + Math.sin(elapsed * 1.3) * .12;
+        stars.rotation.y += dt * .002;
+        for (const b of bodies) {
+            b.angle += b.cfg.speed * dt * .5;
+            b.group.position.set(Math.cos(b.angle) * b.cfg.orbit, Math.sin(b.angle * 2) * 3, Math.sin(b.angle) * b.cfg.orbit);
+            b.spin.rotation.y += dt * .35;
+            b.targetScale = (b === hovered) ? 1.18 : 1;
+            b.scale += (b.targetScale - b.scale) * Math.min(1, dt * 8);
+            b.spin.scale.setScalar(b.scale);
+        }
+        if (mode === 'flying') {
+            updateFlight(dt);
+        }
+        else if (mode === 'space' || mode === 'intro') {
+            const pos = homePose();
+            pos.x += Math.sin(elapsed * .4) * 6;
+            pos.y += Math.sin(elapsed * .6) * 3 + mouseY01 * -40;
+            camera.position.lerp(pos, 1 - Math.exp(-dt * 3));
+            lookTarget.lerp(new THREE.Vector3(), 1 - Math.exp(-dt * 4));
+            camera.fov += (60 - camera.fov) * Math.min(1, dt * 4);
+            camera.updateProjectionMatrix();
+            camera.lookAt(lookTarget);
+            burnLevel += (0 - burnLevel) * Math.min(1, dt * 3);
+            if (mode === 'space')
+                speedEl.textContent = '0 ' + ui().kmh;
+        }
+        else if (mode === 'docked' && activeBody) {
+            camera.position.x += Math.sin(elapsed * .5) * .05;
+            camera.position.y += Math.cos(elapsed * .4) * .05;
+            camera.lookAt(activeBody.group.position);
+            burnLevel += (0 - burnLevel) * Math.min(1, dt * 3);
+        }
+        // Desktop hover highlight
+        if (mode === 'space' && window.matchMedia('(pointer: fine)').matches) {
+            raycaster.setFromCamera(mouseNDC, camera);
+            const hits = raycaster.intersectObjects(hitMeshes, false);
+            hovered = hits.length ? bodies[hits[0].object.userData.index] : null;
+        }
+        else {
+            hovered = null;
+        }
+        canvas.style.cursor = hovered ? 'pointer' : 'grab';
+        // Labels: visible in space, hidden when occluded
+        for (const b of bodies) {
+            b.group.getWorldPosition(b.worldPos);
+            tmp.copy(b.worldPos).project(camera);
+            const onScreen = tmp.z < 1 && Math.abs(tmp.x) < 1.1 && Math.abs(tmp.y) < 1.1;
+            const showLabel = mode === 'space' && onScreen && !isOccluded(b);
+            const x = (tmp.x * .5 + .5) * innerWidth;
+            const y = (-tmp.y * .5 + .5) * innerHeight + b.cfg.r * 2.2 + 18;
+            b.label.style.transform = `translate(${x}px, ${y}px) translate(-50%, 0)`;
+            b.label.style.opacity = showLabel ? 1 : 0;
+            b.label.classList.toggle('hover', b === hovered);
+        }
+        updateAudio(burnLevel, mode === 'docked' ? 'docked' : (mode === 'flying' ? 'flying' : (mode === 'intro' ? 'intro' : 'space')));
+        renderer.render(scene, camera);
+        requestAnimationFrame(frame);
+    }
+    window.addEventListener('resize', () => {
+        camera.aspect = innerWidth / innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(innerWidth, innerHeight);
+    });
+    applyStaticText();
+    requestAnimationFrame(frame);
+}
+
+initCosmos();
+(function(){
+  var b = document.getElementById('brand');
+  if (b) { b.style.cursor='pointer'; b.title='VOID'; b.addEventListener('click', function(){ location.href='./index.html'; }); }
+})();
+
+</script>
+</body>
+</html>
