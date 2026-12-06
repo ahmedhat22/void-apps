@@ -204,6 +204,7 @@
   <div class="section"><h3 data-i18n="details"></h3><div class="facts" id="ap-facts"></div></div>
 
   <div class="actions">
+    <a class="btn primary" id="ap-download" target="_blank" rel="noopener" hidden></a>
     <button class="btn primary" id="ap-open"></button>
   </div>
 </aside>
@@ -222,7 +223,7 @@ function initCosmos() {
             ship: 'SHIP', shipName: 'VOID-1', status: 'STATUS', speed: 'SPEED', back: '← BACK TO SPACE',
             overview: 'Overview', how: 'How it works', features: 'Features', details: 'Details',
             platform: 'Platform', area: 'Area', connects: 'Connects via', privacy: 'Privacy', connectsVal: 'Void Bridge',
-            open: 'Open app', soon: 'Coming soon', soonTag: 'SOON', soonChip: 'Coming soon',
+            open: 'Open app', soon: 'Coming soon', soonTag: 'SOON', soonChip: 'Coming soon', download: 'Download APK',
             soundOn: 'SOUND ON', soundOff: 'SOUND OFF', kmh: 'km/s', world: 'WORLD', lang: 'عربي',
             st: { drifting: 'DRIFTING', entering: 'ENTERING', docking: 'DOCKING', docked: 'DOCKED', returning: 'RETURNING' }
         },
@@ -231,7 +232,7 @@ function initCosmos() {
             ship: 'السفينة', shipName: 'VOID-1', status: 'الحالة', speed: 'السرعة', back: 'العودة للفضاء →',
             overview: 'نظرة عامة', how: 'طريقة الاستخدام', features: 'المميزات', details: 'التفاصيل',
             platform: 'المنصة', area: 'المجال', connects: 'يتصل عبر', privacy: 'الخصوصية', connectsVal: 'Void Bridge',
-            open: 'فتح التطبيق', soon: 'قريباً', soonTag: 'قريباً', soonChip: 'قريباً',
+            open: 'فتح التطبيق', soon: 'قريباً', soonTag: 'قريباً', soonChip: 'قريباً', download: 'نزّل الـAPK',
             soundOn: 'الصوت: تشغيل', soundOff: 'الصوت: إيقاف', kmh: 'كم/ث', world: 'جرم سماوي', lang: 'English',
             st: { drifting: 'طافية', entering: 'تدخل', docking: 'تقترب', docked: 'راسية', returning: 'تعود' }
         }
@@ -263,6 +264,7 @@ function initCosmos() {
                 steps: ['اعمل بلاي ليستس وحدد المفضلة', 'ظبّط الصوت ببريست جاهز من الإيكولايزر', 'اضبط سليب تايمر وخلي الموسيقى تشتغل في الخلفية'],
                 features: [['إيكولايزر', '٥ باند مع بريستس جاهزة. الباس شغال ومتأكد منه.'], ['سليب تايمر', 'الموسيقى بتقف على الوقت اللي تحدده.'], ['Theme Studio', 'ستة ثيمات وبناء ثيم خاص بيك.'], ['كارت على الشاشة الرئيسية', 'كارت وويدجت لللي شغال دلوقتي عن طريق Void Bridge.']] } },
         { id: 'notes', kind: 'craters', tex: 'craters', color: '#ffe680', accent: '#b8900a', r: 14, orbit: 230, speed: .17,
+            apk: 'https://github.com/ahmedhat22/void-apps/releases/download/v1.1/Void-Notes-1.1.apk',
             category: { en: 'Productivity', ar: 'إنتاجية' }, privacy: { en: 'On device', ar: 'على جهازك' },
             en: { name: 'Void Notes', tag: 'The fastest way to write something down',
                 overview: 'Write something down before you forget it, without opening an app and hunting for it. Notes gives you three quick ways in, so the thought is saved in seconds.',
@@ -760,15 +762,29 @@ function initCosmos() {
             [u.connects, u.connectsVal], [u.privacy, c.privacy[lang]]
         ].map(([k, v]) => `<div><span>${k}</span>${v}</div>`).join(''));
         const openBtn = document.getElementById('ap-open');
-        if (c.soon) {
+        const dlBtn = document.getElementById('ap-download');
+        const apkUrl = c.apk;
+        if (dlBtn) {
+            if (apkUrl) {
+                dlBtn.href = apkUrl;
+                dlBtn.textContent = u.download;
+                dlBtn.hidden = false;
+            }
+            else {
+                dlBtn.hidden = true;
+                dlBtn.removeAttribute('href');
+            }
+        }
+        // "Open app" cannot launch anything before the app is installed, so it only
+        // appears as a disabled "Coming soon" for apps that have no download yet.
+        if (c.soon || apkUrl) {
+            openBtn.hidden = true;
+        }
+        else {
+            openBtn.hidden = false;
             openBtn.textContent = u.soon;
             openBtn.disabled = true;
             openBtn.className = 'btn';
-        }
-        else {
-            openBtn.textContent = u.open;
-            openBtn.disabled = false;
-            openBtn.className = 'btn primary';
         }
         if (!silent)
             appPage.classList.add('show');
