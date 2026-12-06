@@ -222,7 +222,7 @@ function initCosmos() {
             sub: 'Entering the void', tap: 'TAP TO START ENGINE', skip: 'SKIP INTRO', hint: 'Drag to look around · Tap a world to dock',
             ship: 'SHIP', shipName: 'VOID-1', status: 'STATUS', speed: 'SPEED', back: '← BACK TO SPACE',
             overview: 'Overview', how: 'How it works', features: 'Features', details: 'Details',
-            platform: 'Platform', area: 'Area', connects: 'Connects via', privacy: 'Privacy', connectsVal: 'Void Bridge',
+            platform: 'Platform', pkg: 'Package', area: 'Area', connects: 'Connects via', privacy: 'Privacy', connectsVal: 'Void Bridge',
             open: 'Open app', soon: 'Coming soon', soonTag: 'SOON', soonChip: 'Coming soon', download: 'Download APK',
             soundOn: 'SOUND ON', soundOff: 'SOUND OFF', kmh: 'km/s', world: 'WORLD', lang: 'عربي',
             st: { drifting: 'DRIFTING', entering: 'ENTERING', docking: 'DOCKING', docked: 'DOCKED', returning: 'RETURNING' }
@@ -231,7 +231,7 @@ function initCosmos() {
             sub: 'تدخل الفراغ', tap: 'اضغط لتشغيل المحرك', skip: 'تخطي المقدمة', hint: 'اسحب للتنقل · اضغط على أي كوكب للاقتراب',
             ship: 'السفينة', shipName: 'VOID-1', status: 'الحالة', speed: 'السرعة', back: 'العودة للفضاء →',
             overview: 'نظرة عامة', how: 'طريقة الاستخدام', features: 'المميزات', details: 'التفاصيل',
-            platform: 'المنصة', area: 'المجال', connects: 'يتصل عبر', privacy: 'الخصوصية', connectsVal: 'Void Bridge',
+            platform: 'المنصة', pkg: 'المعرّف', area: 'المجال', connects: 'يتصل عبر', privacy: 'الخصوصية', connectsVal: 'Void Bridge',
             open: 'فتح التطبيق', soon: 'قريباً', soonTag: 'قريباً', soonChip: 'قريباً', download: 'نزّل الـAPK',
             soundOn: 'الصوت: تشغيل', soundOff: 'الصوت: إيقاف', kmh: 'كم/ث', world: 'جرم سماوي', lang: 'English',
             st: { drifting: 'طافية', entering: 'تدخل', docking: 'تقترب', docked: 'راسية', returning: 'تعود' }
@@ -243,6 +243,7 @@ function initCosmos() {
     // soon: true shows the "Coming soon" badge
     const APPS = [
         { id: 'ahmed', kind: 'plain', tex: 'plain', color: '#ffd60a', accent: '#fff3a0', r: 12, orbit: 140, speed: .20,
+            pkg: 'com.void.launcher', apk: 'https://drive.usercontent.google.com/download?id=1_2MZ-SPEKmUuIHzHC2wNRmVGBDs-YERO&export=download&confirm=t',
             category: { en: 'Launcher', ar: 'اللانشر' }, privacy: { en: 'Your own API key', ar: 'مفتاح API خاص بيك' },
             en: { name: 'Void Ahmed', tag: 'The launcher and hub of the whole ecosystem',
                 overview: 'The launcher is the center every other Void app reports to, and the place you open everything from. Void Bridge lives inside it and holds the ecosystem together: live cards, widgets, the always-on display row and themes that apply everywhere.',
@@ -253,6 +254,7 @@ function initCosmos() {
                 steps: ['اختار Void Ahmed كلانشر الرئيسي', 'اقرن كل تطبيق من Void مرة واحدة عن طريق Void Bridge', 'افتح أي حاجة بسرعة من البحث الذكي أو الـcommand palette'],
                 features: [['شكل سايبربانك مينيمال', 'ثيم أصفر وأسود، وخلفية بعمق والساعة بتتداخل معاها.'], ['بروفايلات فوكس', 'شغل، شخصي، ليل، ومذاكرة، بجدولة زمنية.'], ['خزانة التطبيقات المخفية', 'اخفي التطبيقات وإدارتها بالجيستشرز وباك أب للإعدادات.'], ['مساعد Gemini', 'يفتح التطبيقات ويجهز المكالمات، بمفتاح API بتاعك.']] } },
         { id: 'am', kind: 'plain', tex: 'plain', color: '#ffcc00', accent: '#fff1a1', r: 13, orbit: 185, speed: .18,
+            pkg: 'com.void.amplayer', apk: 'https://drive.usercontent.google.com/download?id=1VLYNH5YW792Ojow-VCrrigYgEM34KJdM&export=download&confirm=t',
             ring: { in: 19, out: 30, tilt: -.5, op: .6 },
             category: { en: 'Music', ar: 'موسيقى' }, privacy: { en: 'Local library', ar: 'مكتبة على جهازك' },
             en: { name: 'AM Player', tag: 'Your music player',
@@ -264,7 +266,7 @@ function initCosmos() {
                 steps: ['اعمل بلاي ليستس وحدد المفضلة', 'ظبّط الصوت ببريست جاهز من الإيكولايزر', 'اضبط سليب تايمر وخلي الموسيقى تشتغل في الخلفية'],
                 features: [['إيكولايزر', '٥ باند مع بريستس جاهزة. الباس شغال ومتأكد منه.'], ['سليب تايمر', 'الموسيقى بتقف على الوقت اللي تحدده.'], ['Theme Studio', 'ستة ثيمات وبناء ثيم خاص بيك.'], ['كارت على الشاشة الرئيسية', 'كارت وويدجت لللي شغال دلوقتي عن طريق Void Bridge.']] } },
         { id: 'notes', kind: 'craters', tex: 'craters', color: '#ffe680', accent: '#b8900a', r: 14, orbit: 230, speed: .17,
-            apk: 'https://github.com/ahmedhat22/void-apps/releases/download/v1.1/Void-Notes-1.1.apk',
+            pkg: 'com.void.notes', apk: 'https://drive.usercontent.google.com/download?id=1OCoCKCy0EnIrpjzx5t30wQstFuNhSlcD&export=download&confirm=t',
             category: { en: 'Productivity', ar: 'إنتاجية' }, privacy: { en: 'On device', ar: 'على جهازك' },
             en: { name: 'Void Notes', tag: 'The fastest way to write something down',
                 overview: 'Write something down before you forget it, without opening an app and hunting for it. Notes gives you three quick ways in, so the thought is saved in seconds.',
@@ -275,6 +277,7 @@ function initCosmos() {
                 steps: ['اضغط تايل Quick Settings أو النوتيفيكيشن أو الويدجت', 'اكتب النوتة، وممكن تكتبها من الويدجت على طول', 'النوتة بتتحفظ وتكون جاهزة لما تحتاجها'],
                 features: [['تايل Quick Settings', 'ابدأ نوتة من الشيد بضغطة واحدة.'], ['من النوتيفيكيشن', 'اكتب من الإشعار من غير ما تفتح التطبيق.'], ['ويدجت الشاشة الرئيسية', 'اكتب نوتة من غير ما تفتح التطبيق أصلاً.'], ['سريع بالتصميم', 'مبني عشان السرعة، والفكرة ما تضيعش.']] } },
         { id: 'clip', kind: 'cluster', color: '#ffd60a', r: 9, orbit: 275, speed: .16,
+            pkg: 'com.void.clip', apk: 'https://drive.usercontent.google.com/download?id=1eYIxwALHRbkj7oD7_rh9clIQ-6YlMNhE&export=download&confirm=t',
             category: { en: 'Utilities', ar: 'أدوات' }, privacy: { en: 'On device', ar: 'على جهازك' },
             en: { name: 'Void Clip', tag: 'Clipboard history',
                 overview: 'Everything you copy is kept in a history, so you can come back to it later instead of copying it again or searching for where it came from.',
@@ -285,6 +288,7 @@ function initCosmos() {
                 steps: ['انسخ أي حاجة زي ما بتعمل عادي', 'افتح Void Clip وشوف السجل', 'اضغط على أي عنصر عشان يرجع'],
                 features: [['بيحفظ وانت بتنسخ', 'كل حاجة بتنسخها بتتسجل أوتوماتيك.'], ['سجل كامل', 'ترجع لأي حاجة نسختها قبل كده.'], ['من غير دوران', 'لاقي النص من مكانه في السجل، مش من الذاكرة.'], ['بسيط وسريع', 'أداة مركزة بتعمل حاجة واحدة كويس.']] } },
         { id: 'sky', kind: 'craters', tex: 'craters', color: '#e8b500', accent: '#7a5c00', r: 19, orbit: 320, speed: .14,
+            pkg: 'com.void.sky', apk: 'https://drive.usercontent.google.com/download?id=1XaQEndPVmRNeRt5GaGnBQJcCS2LHf7Wv&export=download&confirm=t',
             ring: { in: 23, out: 24, tilt: .2, op: .5 },
             category: { en: 'Weather & Prayer', ar: 'الجو والصلاة' }, privacy: { en: 'Location used for Aswan', ar: 'الموقع للتطبيق في أسوان فقط' },
             en: { name: 'Void Sky', tag: 'Aswan weather, prayer times and adhan',
@@ -296,6 +300,7 @@ function initCosmos() {
                 steps: ['افتح Void Sky وشوف الجو ومواقيت الصلاة', 'اختار صوت الأذان واسمعه قبل ما تحدد', 'لما الوقت يجي، شاشة الأذان بتظهر ومعاها زرار وقف'],
                 features: [['أذان حقيقي', '٧ أصوات، منها الحرم المكي والمدني والقاهرة والعفاسي والقطامي والعمادي. بتتنزل مرة وتشتغل أوفلاين.'], ['تنبيه قبل الأذان', 'تنبيه قبل كل صلاة بـ١٠ دقايق.'], ['شاشة الأذان', 'بتظهر حتى لو الموبايل مقفول. أي زرار صوت بيوقفه.'], ['ويدجت الصلاة والقبلة', 'ويدجت للصلاة بس، وبوصلة القبلة، وتوقعات فيها تحذيرات الحر والعواصف الترابية.']] } },
         { id: 'habits', kind: 'star', color: '#ffd60a', r: 8, orbit: 365, speed: .13,
+            pkg: 'com.void.habits', apk: 'https://drive.usercontent.google.com/download?id=19nPKlNiJ4dT0HQ1eE5vJZNtbXs31rVn1&export=download&confirm=t',
             category: { en: 'Health & Focus', ar: 'صحة وتركيز' }, privacy: { en: 'On device', ar: 'على جهازك' },
             en: { name: 'Void Habits', tag: 'Habits, streaks and focus',
                 overview: 'Keep something going every day. Track a habit and watch its streak grow in days. When you want to focus, a focus session plays calm music in AM Player.',
@@ -306,6 +311,7 @@ function initCosmos() {
                 steps: ['ضيف عادة وعلّم عليها كل يوم', 'شوف سلسلتك بتكبر', 'ابدأ جلسة فوكس لما تحتاج تركز'],
                 features: [['تتبع السلسلة', 'شوف كام يوم متتالي حافظت على العادة.'], ['جلسة فوكس', 'موسيقى هادية في AM Player وانت شغال.'], ['تسجيل يومي', 'روتين بسيط ياخد ثواني.'], ['مربوط بـAM Player', 'الفوكس والموسيقى شغالين مع بعض عن طريق Void Bridge.']] } },
         { id: 'themes', kind: 'cloud', color: '#ffd60a', r: 26, orbit: 410, speed: .11,
+            pkg: 'com.void.themes', apk: 'https://drive.usercontent.google.com/download?id=1lfJRtBDV3WkqHwWox_1N2CdF4ly1S8FU&export=download&confirm=t',
             category: { en: 'Design', ar: 'تصميم' }, privacy: { en: 'On device', ar: 'على جهازك' },
             en: { name: 'Void Themes', tag: 'Themes for the whole ecosystem',
                 overview: 'Themes set colors, icons and fonts for the launcher and every Void app, so the look stays consistent across everything, not just inside one app.',
@@ -316,6 +322,7 @@ function initCosmos() {
                 steps: ['تصفح الـ٧٨ ثيم الجاهزين، أو ولّد ثيمات جديدة من Discover', 'اعمل ثيم من الصفر، أو من صورة من صورك', 'طبّقه على اللانشر وكل تطبيقات Void'],
                 features: [['محرر ثيمات', 'اعمل ثيم من الصفر، لون ورا لون.'], ['٧٨ ثيم جاهز', 'ومولّد Discover لثيمات جديدة.'], ['ثيم من صورة', 'هات صورة والثيم يطلع منها.'], ['خلفيات AMOLED متحركة', 'بتتغير أوتوماتيك أو مع مواقيت الصلاة.']] } },
         { id: 'phone', kind: 'stripes', tex: 'stripes', color: '#e8b400', accent: '#fff1a1', r: 22, orbit: 455, speed: .10,
+            pkg: 'com.void.phone', apk: 'https://drive.usercontent.google.com/download?id=1SGxvPTdXsA70J09dJ3Gh8K8_2J-4voMa&export=download&confirm=t',
             category: { en: 'Communication', ar: 'تواصل' }, privacy: { en: 'Calls stay on your device', ar: 'المكالمات على جهازك' },
             en: { name: 'Void Phone', tag: 'The default phone app',
                 overview: 'The default phone app, with a new call screen, call recording, spam blocking and a call log for each contact. It is built to feel calm and clear, with colors that follow Void Themes.',
@@ -326,6 +333,7 @@ function initCosmos() {
                 steps: ['اختار Void Phone كتطبيق المكالمات الافتراضي', 'رد على المكالمات من شاشة المكالمة الجديدة، اسحب للرد أو الرفض', 'استخدم الردود السريعة والمفضلة وتسجيل المكالمات لما تحتاجهم'],
                 features: [['تسجيل المكالمات', 'سجّل المكالمة لما تحتاج.'], ['حظر السبام', 'بيبعد الأرقام المزعجة.'], ['ردود سريعة', 'ابعت رسالة وانت بترفض المكالمة.'], ['ستايلات شاشة المكالمة', '٦ ستايلات، وهالة نابضة، وألوان من Void Themes.']] } },
         { id: 'messages', kind: 'plain', tex: 'plain', color: '#fff1a1', accent: '#c99700', r: 14, orbit: 500, speed: .09,
+            pkg: 'com.void.messages', apk: 'https://drive.usercontent.google.com/download?id=1IIv8PzpgnbI8LbboVTgGP0uChcOZc0gp&export=download&confirm=t',
             ring: { in: 21, out: 22, tilt: .4, op: .4 },
             category: { en: 'Communication', ar: 'تواصل' }, privacy: { en: 'On device', ar: 'على جهازك' },
             en: { name: 'Void Messages', tag: 'The default messaging app',
@@ -337,6 +345,7 @@ function initCosmos() {
                 steps: ['اختار Void Messages كتطبيق الرسائل الافتراضي', 'افتحه وآخر المحادثات تظهر على طول', 'كمّل كلام وانت الرسايل القديمة بتتحمل في الخلفية'],
                 features: [['بيفتح فوراً', 'بيعرض المحادثات الأخيرة من الكاش.'], ['تحميل سلس', 'باقي الأرشيف بيتحمل بهدوء في الخلفية.'], ['ثابت وقت الفتح', 'اتصلح كراش كان بيحصل وقت فتح التطبيق.'], ['تطبيق الرسائل الافتراضي', 'بيشتغل كتطبيق رسايلك اليومي.']] } },
         { id: 'gallery', kind: 'spiral', color: '#ffd60a', r: 6, orbit: 545, speed: .08,
+            pkg: 'com.void.gallery', apk: 'https://drive.usercontent.google.com/download?id=1RZzGCaInaqD-TN4hqij1LneBLKhnFnpe&export=download&confirm=t',
             category: { en: 'Photos', ar: 'صور' }, privacy: { en: 'On device', ar: 'على جهازك' },
             en: { name: 'Void Gallery', tag: 'Photo and video gallery',
                 overview: 'Your photo and video gallery, reworked to open and load faster. Images load progressively, thumbnails are cached, and indexing happens in the background to keep it light.',
@@ -347,6 +356,7 @@ function initCosmos() {
                 steps: ['افتح Void Gallery وصورك تظهر بسرعة', 'اسكرول والصور بتحمّل تدريجياً', 'خلي الفهرسة في الخلفية تحدّث البحث والألبومات'],
                 features: [['تحميل تدريجي', 'الصور بتظهر وانت بتسكرول، مش كلها مرة واحدة.'], ['كاش للمصغرات', 'المعاينات بتظهر فوراً بعد أول مرة.'], ['فهرسة في الخلفية', 'المكتبة جاهزة من غير ما تبطّئ حاجة.'], ['خفيف وسريع', 'تعديل سرعة عشان المعرض يفضل سريع.']] } },
         { id: 'files', kind: 'plain', tex: 'craters', color: '#ffd60a', accent: '#a67c00', r: 18, orbit: 590, speed: .07,
+            pkg: 'com.void.files', apk: 'https://drive.usercontent.google.com/download?id=1K3CUO4xErtruGTCtC_v3cjbnbSDggcLg&export=download&confirm=t',
             ring: { in: 24, out: 36, tilt: -.4, op: .7 },
             category: { en: 'Files', ar: 'ملفات' }, privacy: { en: 'On device', ar: 'على جهازك' },
             en: { name: 'Void Files', tag: 'File manager',
@@ -358,6 +368,7 @@ function initCosmos() {
                 steps: ['افتح Void Files والأحدث فوق', 'اعرض الملفات المخفية لما تحتاجها', 'استخدم الـCleaner وأكد قبل ما أي حاجة تتشال'],
                 features: [['الملفات الأحدث الأول', 'آخر الإضافات فوق في الشاشة الرئيسية.'], ['الملفات المخفية', 'اعرضها وقت ما تحب.'], ['الـCleaner', 'بيشيل اللي مش محتاجه، ودايماً بتأكيد.'], ['Cleaner موثوق', 'معالجة للأخطاء وشاشة إعادة محاولة عشان ما يقفلش فجأة.']] } },
         { id: 'watch', kind: 'plain', tex: 'plain', color: '#fff6c2', accent: '#c99700', r: 16, orbit: 635, speed: .06,
+            pkg: 'com.void.watch',
             ring: { in: 22, out: 26, tilt: 1.35, op: .8 },
             soon: true,
             category: { en: 'Wearables', ar: 'ساعات' }, privacy: { en: 'Connects directly to your watch', ar: 'اتصال مباشر بالساعة' },
@@ -368,7 +379,30 @@ function initCosmos() {
             ar: { name: 'Void Watch', tag: 'ساعة أورايمو Watch 5R',
                 overview: 'تطبيق الساعة المرافق لـ oraimo Watch 5R. بيتوصل بالساعة مباشرة من غير تطبيق oraimo Health ولا حسابه، وبيجيب الإشعارات والتحكم في الموسيقى ووجوه الساعة اللي تختارها لمعصمك.',
                 steps: ['اقرن الساعة مباشرة بـ Void Watch', 'اختار وش الساعة من القائمة وهيتغير على الساعة', 'شوف الإشعارات وتحكم في الموسيقى من معصمك'],
-                features: [['اقتران مباشر', 'بيتوصل بالساعة من غير حساب oraimo Health.'], ['الإشعارات', 'الرسايل بتوصل للساعة والعربي فيها صح.'], ['التحكم في الموسيقى', 'شوف المقطع الحالي واللي بعده.'], ['وجوه الساعة', 'اختار من القائمة وشوف الوش النشط.']] } }
+                features: [['اقتران مباشر', 'بيتوصل بالساعة من غير حساب oraimo Health.'], ['الإشعارات', 'الرسايل بتوصل للساعة والعربي فيها صح.'], ['التحكم في الموسيقى', 'شوف المقطع الحالي واللي بعده.'], ['وجوه الساعة', 'اختار من القائمة وشوف الوش النشط.']] } },
+        { id: 'camera', kind: 'plain', tex: 'craters', color: '#ffe066', accent: '#b8900a', r: 20, orbit: 680, speed: .05,
+            ring: { in: 30, out: 44, tilt: 1.35, op: .8 },
+            soon: true,
+            category: { en: 'Capture', ar: 'تصوير' }, privacy: { en: 'Photos stay on your device', ar: 'الصور على جهازك' },
+            en: { name: 'Void Camera', tag: 'Photos and video, the familiar way',
+                overview: 'A camera with the layout and the settings you already know: Photo, Video, Portrait, Slo-Mo, Pano and Time-lapse, with the shutter, the zoom and the settings list in the same order. Grid and level, HDR, a mirrored selfie camera and HEIF. Video runs up to 4K at 60, stabilised, with zoom while recording.',
+                steps: ['Open it and pick a mode along the bottom', 'Tap the shutter, or hold it to record', 'The last shot waits as a small card and opens Void Gallery'],
+                features: [['Six modes', 'Photo, Video, Portrait, Slo-Mo, Pano and Time-lapse.'], ['Video up to 4K', '1080p and 4K at 30 or 60, stabilised, with zoom while recording.'], ['iPhone-style settings', 'Grid, level, HDR, mirrored selfie and HEIF in one ordered list.'], ['Straight to Void Gallery', 'The last shot sits as a card and opens the gallery.']] },
+            ar: { name: 'Void Camera', tag: 'صور وفيديو بالترتيب اللي متعوّد عليه',
+                overview: 'كاميرا بنفس الترتيب وطريقة الإعدادات اللي متعوّد عليها: Photo وVideo وPortrait وSlo-Mo وPano وTime-lapse، وزرار الغالق والزووم وقايمة الإعدادات بنفس الترتيب. شبكة ومستوى، وHDR، وmirror للكاميرا الأمامية، وHEIF. والفيديو لحد 4K بـ60 فريم، مع تثبيت وزووم وانت بتسجّل.',
+                steps: ['افتحها واختار الوضع من تحت', 'دوس على الغالق، أو استمر ضاغط عشان تسجل', 'آخر صورة بتستناك ككارت صغير وبتفتح Void Gallery'],
+                features: [['ست أوضاع', 'Photo وVideo وPortrait وSlo-Mo وPano وTime-lapse.'], ['فيديو لحد 4K', '1080p و4K بـ30 أو 60 فريم، بتثبيت وزووم أثناء التسجيل.'], ['إعدادات على ترتيب الآيفون', 'شبكة ومستوى وHDR وmirror وHEIF في قايمة واحدة مرتبة.'], ['على Void Gallery على طول', 'آخر صورة بتظهر ككارت وبتفتح المعرض.']] } },
+        { id: 'browser', kind: 'stripes', tex: 'stripes', color: '#ffd97a', accent: '#8a5c00', r: 24, orbit: 725, speed: .045,
+            soon: true,
+            category: { en: 'Web', ar: 'ويب' }, privacy: { en: 'Incognito when you want it', ar: 'وضع خفي وقت ما تحب' },
+            en: { name: 'Void Browser', tag: 'A fast browser that blocks the noise',
+                overview: 'A fast browser with tabs, incognito, bookmarks and history, and downloads that land in Void Files. It blocks ads and trackers at DuckDuckGo strength, stops pop-ups, and has a read mode for pages. Google is the default search and you can switch it in settings.',
+                steps: ['Type in the single bar and press enter', 'Open as many tabs as you need, or go incognito', 'Downloads go to Void Files, and links from other VOID apps open here'],
+                features: [['Strong ad and tracker blocking', 'The same filter lists DuckDuckGo uses, plus pop-up blocking.'], ['Tabs and incognito', 'Keep work and everything else apart.'], ['Read mode', 'Pages come out clean and readable.'], ['Downloads to Void Files', 'Saved files go straight into the file manager.']] },
+            ar: { name: 'Void Browser', tag: 'متصفح سريع بيحجب الزحمة',
+                overview: 'متصفح سريع فيه تابات ووضع خفي ومفضلة وسجل، والتحميلات بتروح على Void Files. بيحجب الإعلانات والتراكرز بقوة DuckDuckGo، وبيمنع البوب أبس، وفيه وضع قراءة للصفحات. محرك البحث الافتراضي جوجل، وتقدر تغيّره من الإعدادات.',
+                steps: ['اكتب في الشريط الواحد ودوس enter', 'افتح تابات على قد ما تحتاج، أو ادخل الوضع الخفي', 'التحميلات بتروح Void Files، ولينكات تطبيقات VOID بتفتح هنا'],
+                features: [['حجب إعلانات وتراكرز قوي', 'نفس قوايم الفلترة اللي DuckDuckGo بيستخدمها، مع منع البوب أبس.'], ['تابات ووضع خفي', 'افصل شغلك عن أي حاجة تانية.'], ['وضع قراءة', 'الصفحات بتطلع نضيفة ومقروءة.'], ['التحميلات على Void Files', 'الملفات بتتحفظ على طول في مدير الملفات.']] } }
     ];
     // ---------- Renderer / scene ----------
     const canvas = document.getElementById('scene');
@@ -758,7 +792,7 @@ function initCosmos() {
         fill('ap-steps', t.steps.map(s => `<li>${s}</li>`).join(''));
         fill('ap-features', t.features.map(([h, d]) => `<div class="feature"><h4>${h}</h4><p>${d}</p></div>`).join(''));
         fill('ap-facts', [
-            [u.platform, 'Android'], [u.area, c.category[lang]],
+            [u.platform, 'Android'], [u.pkg, c.pkg || '—'], [u.area, c.category[lang]],
             [u.connects, u.connectsVal], [u.privacy, c.privacy[lang]]
         ].map(([k, v]) => `<div><span>${k}</span>${v}</div>`).join(''));
         const openBtn = document.getElementById('ap-open');
