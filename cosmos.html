@@ -155,6 +155,15 @@
     .facts { grid-template-columns: 1fr; }
   }
 
+
+/* ---- mobile viewport, safe areas and tap targets (GitHub Pages build) ---- */
+#skip { opacity: 1; top: max(12px, env(safe-area-inset-top)); inset-inline-end: max(12px, env(safe-area-inset-right)); padding: 12px 18px; font-size: 12px; }
+#brand { top: max(16px, env(safe-area-inset-top)); inset-inline-start: max(16px, env(safe-area-inset-left)); }
+#lang { top: calc(max(12px, env(safe-area-inset-top)) + 54px); inset-inline-start: max(16px, env(safe-area-inset-left)); padding: 10px 16px; }
+#sound { bottom: max(14px, env(safe-area-inset-bottom)); inset-inline-end: max(14px, env(safe-area-inset-right)); }
+#hud { bottom: max(14px, env(safe-area-inset-bottom)); inset-inline-start: max(16px, env(safe-area-inset-left)); }
+@media (max-width: 640px) { #hint { bottom: calc(max(14px, env(safe-area-inset-bottom)) + 62px); width: calc(100% - 32px); text-align: center; font-size: 11px; } }
+
 </style>
 </head>
 <body>
@@ -997,6 +1006,13 @@ function initCosmos() {
 
 initCosmos();
 (function(){
+  // SKIP INTRO returns to the landing page; the intro can still be skipped by tapping the intro screen.
+  var old = document.getElementById('skip');
+  if (old) {
+    var skip = old.cloneNode(true);
+    old.parentNode.replaceChild(skip, old);
+    skip.addEventListener('click', function(ev){ ev.preventDefault(); location.href = './index.html'; });
+  }
   var b = document.getElementById('brand');
   if (b) { b.style.cursor='pointer'; b.title='VOID'; b.addEventListener('click', function(){ location.href='./index.html'; }); }
 })();
